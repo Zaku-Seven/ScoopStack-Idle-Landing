@@ -37,7 +37,12 @@ npm run test:e2e       # real API e2e through Phase 4
 - Leaderboard / social: one top-bar **Social** (medal) hub with tabs
   **Board | Friends | Season | Clan** (keeps mobile header compact for ads)
 - Scoop Clan: Social → Clan → create/join by invite code (max 20, one clan each)
+- Clan **Kick** (owner only) is on member rows in Social → Clan
 - Active season seed: **Scoop Cup** (credits via `sync_score` weekly delta → `season_scores`)
+- Season-end rewards: after a season’s `ends_at`, players with `season_scores` get a claim
+  modal (`get_pending_season_reward` / `claim_season_reward`). Rank tiers grant stars + coins
+  applied to local `G` on claim. `get_active_season` stays read-only; call
+  `finalize_ended_seasons` (or the claim/pending RPCs) to flip expired seasons inactive.
 
 If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and
 Friends/Clan explain that a backend is required.

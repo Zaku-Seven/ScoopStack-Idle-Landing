@@ -14,7 +14,7 @@ python3 -m http.server 8000
 Open http://localhost:8000/play.html. Gameplay and offline earnings work fully offline via
 `localStorage` even when Supabase is not configured.
 
-### Supabase backend (Phases 0–2)
+### Supabase backend (Phases 0–3)
 
 Local stack (requires Docker + Supabase CLI):
 
@@ -24,7 +24,7 @@ export PATH="$HOME/.local/share/supabase:$PATH"
 supabase start
 npm install
 npm run write-config   # writes js/config.js from `supabase status`
-npm run test:e2e       # real API e2e: auth, top 100, friends
+npm run test:e2e       # real API e2e: auth, top 100, friends, cloud save
 ```
 
 - Migrations: `supabase/migrations/`
@@ -32,6 +32,8 @@ npm run test:e2e       # real API e2e: auth, top 100, friends
 - Config: `js/config.js` (local demo keys after `write-config`; for production set
   `window.SCOOP_SUPABASE = { url, anonKey }` or edit the file)
 - Anonymous auth must stay enabled (see `supabase/config.toml`)
+- Cloud save: Settings → **Backup to cloud** / **Restore from cloud**. On boot, a newer
+  cloud `last_seen` restores before offline earnings are calculated (newest wins).
 
 If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and
 Friends explains that a backend is required.

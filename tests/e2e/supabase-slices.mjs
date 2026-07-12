@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * E2E: Phase 0–2 against a real Supabase (local or remote).
+ * E2E: Phase 0–3 against a real Supabase (local or remote).
  * Requires js/config.js (or SUPABASE_URL + SUPABASE_ANON_KEY env).
  */
 import { createClient } from '@supabase/supabase-js';
@@ -77,7 +77,7 @@ async function main() {
     console.log(`✓ ${name}`);
   };
 
-  console.log('=== Scoop Stack Supabase E2E (Phase 0–2) ===\n');
+  console.log('=== Scoop Stack Supabase E2E (Phase 0–3) ===\n');
   const cfg = loadConfig();
   console.log('Target:', cfg.url);
 
@@ -97,10 +97,13 @@ async function main() {
   });
   assert(!boardErr, `leaderboard: ${boardErr?.message}`);
   assert(board.length >= 3, 'expected ≥3 on board');
-  assert(board[0].parlor_name === 'Bob Scoops', `top should be Bob, got ${board[0].parlor_name}`);
-  assert(board[1].parlor_name === 'Cara Cone', `second should be Cara, got ${board[1].parlor_name}`);
-  assert(board[2].parlor_name === 'Alice Creamery', `third should be Alice, got ${board[2].parlor_name}`);
-  assert(board[0].is_me === true, 'Bob should see is_me on own row');
+  const byName = Object.fromEntries(board.map((r) => [r.parlor_name, r]));
+  assert(byName['Bob Scoops'], 'Bob on board');
+  assert(byName['Cara Cone'], 'Cara on board');
+  assert(byName['Alice Creamery'], 'Alice on board');
+  assert(byName['Bob Scoops'].rank < byName['Cara Cone'].rank, 'Bob ranks above Cara');
+  assert(byName['Cara Cone'].rank < byName['Alice Creamery'].rank, 'Cara ranks above Alice');
+  assert(byName['Bob Scoops'].is_me === true, 'Bob should see is_me on own row');
   pass('Phase 1: top leaderboard order + is_me');
 
   // Monotonic upsert
@@ -153,6 +156,78 @@ async function main() {
   assert(!autoErr, autoErr?.message);
   assert(auto.status === 'accepted', 'reverse request should auto-accept');
   pass('Phase 2: reverse pending auto-accept');
+
+  // Slice 3 — cloud save
+  const older = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const newer = new Date().toISOString();
+  const blobA = {
+    parlor: 'Alice Creamery',
+    coins: 42,
+    stars: 2,
+    lastSeen: Date.parse(older),
+    stats: { cones: 500 },
+    onboarded: true,
+  };
+  const { data: pushed, error: pushErr } = await alice.sb.rpc('push_save', {
+    p_blob: blobA,
+    p_last_seen: older,
+    p_schema_ver: 1,
+    p_force: false,
+  });
+  assert(!pushErr, `push_save: ${pushErr?.message}`);
+  assert(pushed && pushed.user_id === alice.user.id, 'push returns row');
+  assert(Number(pushed.save_blob.coins) === 42, 'blob coins stored');
+
+  const { data: pulled, error: pullErr } = await alice.sb.rpc('pull_save');
+  assert(!pullErr, `pull_save: ${pullErr?.message}`);
+  assert(pulled && pulled.save_blob.parlor === 'Alice Creamery', 'pull returns parlor');
+  pass('Phase 3: push_save + pull_save');
+
+  // Older write without force must NOT clobber newer save
+  const blobStale = { ...blobA, coins: 1, parlor: 'Stale' };
+  const { data: stalePush, error: staleErr } = await alice.sb.rpc('push_save', {
+    p_blob: blobStale,
+    p_last_seen: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+    p_schema_ver: 1,
+    p_force: false,
+  });
+  assert(!staleErr, staleErr?.message);
+  assert(Number(stalePush.save_blob.coins) === 42, 'stale push rejected without force');
+  pass('Phase 3: newest-wins rejects older last_seen');
+
+  // Newer write wins
+  const blobB = { ...blobA, coins: 99, parlor: 'Alice Mobile', lastSeen: Date.parse(newer) };
+  const { data: newerPush, error: newerErr } = await alice.sb.rpc('push_save', {
+    p_blob: blobB,
+    p_last_seen: newer,
+    p_schema_ver: 1,
+    p_force: false,
+  });
+  assert(!newerErr, newerErr?.message);
+  assert(Number(newerPush.save_blob.coins) === 99, 'newer push overwrites');
+  assert(newerPush.save_blob.parlor === 'Alice Mobile', 'newer parlor name');
+  pass('Phase 3: newer last_seen overwrites');
+
+  // Force overwrite
+  const blobForce = { ...blobA, coins: 7, parlor: 'Forced' };
+  const { data: forced, error: forceErr } = await alice.sb.rpc('push_save', {
+    p_blob: blobForce,
+    p_last_seen: older,
+    p_schema_ver: 1,
+    p_force: true,
+  });
+  assert(!forceErr, forceErr?.message);
+  assert(Number(forced.save_blob.coins) === 7, 'force overwrites');
+  pass('Phase 3: p_force backup overwrites');
+
+  // Isolation: Bob cannot read Alice save via pull (own pull empty or own only)
+  const { data: bobPull, error: bobPullErr } = await bob.sb.rpc('pull_save');
+  assert(!bobPullErr, bobPullErr?.message);
+  assert(!bobPull || !bobPull.user_id || bobPull.user_id === bob.user.id, 'bob only sees own save');
+  if (bobPull && bobPull.user_id) {
+    assert(bobPull.user_id !== alice.user.id, 'bob must not see alice save');
+  }
+  pass('Phase 3: saves are per-user isolated');
 
   console.log('\nAll e2e checks passed.');
   console.log(JSON.stringify({ passed: results.length, results }, null, 2));

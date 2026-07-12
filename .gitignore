@@ -5,3 +5,5 @@ js/config.local.js
 !.env.example
 node_modules/
 .supabase/
+supabase/.temp/
+supabase/.branches/

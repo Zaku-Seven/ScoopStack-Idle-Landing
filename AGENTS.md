@@ -34,8 +34,9 @@ npm run test:e2e       # real API e2e through Phase 4
 - Anonymous auth must stay enabled (see `supabase/config.toml`)
 - Cloud save: Settings → **Backup to cloud** / **Restore from cloud**. On boot, a newer
   cloud `last_seen` restores before offline earnings are calculated (newest wins).
-- Leaderboard tabs: **Global | Friends | Season | Clan**
-- Scoop Clan: top-bar Clan button → create/join by invite code (max 20, one clan each)
+- Leaderboard / social: one top-bar **Social** (medal) hub with tabs
+  **Board | Friends | Season | Clan** (keeps mobile header compact for ads)
+- Scoop Clan: Social → Clan → create/join by invite code (max 20, one clan each)
 - Active season seed: **Scoop Cup** (credits via `sync_score` weekly delta → `season_scores`)
 
 If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and

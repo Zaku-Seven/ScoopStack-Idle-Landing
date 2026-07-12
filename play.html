@@ -933,8 +933,11 @@ button:disabled { cursor:default; }
     <div class="section-head" style="margin-top:14px;">Your parlor</div>
     <div class="stats-grid" id="stats-grid"></div>
     <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">——</b></p>
-    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Your progress is saved on this device. Live boards sync when Supabase is configured. Copy a save code to back it up.</p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;" id="cloud-save-status">Cloud save: checking…</p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Progress saves on this device. Use cloud backup to move parlors between browsers.</p>
     <div style="margin-top:8px;">
+      <button class="modal-btn secondary" id="btn-cloud-backup">Backup to cloud</button>
+      <button class="modal-btn secondary" id="btn-cloud-restore">Restore from cloud</button>
       <button class="modal-btn secondary" id="btn-export">Copy save code</button>
       <button class="modal-btn secondary" id="btn-import">Paste save code</button>
       <button class="modal-btn secondary" id="btn-howto">How to play</button>
@@ -1502,7 +1505,9 @@ async function backendBootstrap(parlorName) {
     await backend.init(parlorName || G.parlor || 'New Parlor');
     refreshFriendCodeUI();
     backend.queueScoreSync(() => ({ cones: G.stats.cones, stars: G.stars || 0 }), { force: true, delayMs: 400 });
+    await reconcileCloudSave({ silent: false });
     renderFriends().catch(() => {});
+    refreshCloudSaveStatus();
   } catch (e) {
     console.warn('[ScoopBackend] init failed', e);
   }
@@ -1515,6 +1520,148 @@ function bumpCloudScore(force) {
     () => ({ cones: G.stats.cones, stars: G.stars || 0 }),
     { force: !!force, delayMs: force ? 200 : 2000 }
   );
+}
+
+function cloudSavePayload() {
+  // Snapshot current G; strip nothing essential — same shape as localStorage
+  const blob = JSON.parse(JSON.stringify(G));
+  return {
+    blob,
+    lastSeen: G.lastSeen || Date.now(),
+    schemaVer: (window.ScoopBackend && ScoopBackend.SAVE_SCHEMA_VER) || 1,
+  };
+}
+
+function applyCloudBlob(blob) {
+  if (!blob || typeof blob !== 'object') return false;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(blob));
+    G = Object.assign(freshState(), blob);
+    const f = freshState();
+    G.upg = Object.assign(f.upg, blob.upg || {});
+    G.perks = Object.assign(f.perks, blob.perks || {});
+    G.daily = Object.assign(f.daily, blob.daily || {});
+    G.today = Object.assign(f.today, blob.today || {});
+    G.quests = Object.assign(f.quests, blob.quests || {});
+    G.stats = Object.assign(f.stats, blob.stats || {});
+    G.opts = Object.assign(f.opts, blob.opts || {});
+    G.boost = Object.assign(f.boost, blob.boost || {});
+    G.cosmetics = Object.assign(f.cosmetics, blob.cosmetics || {});
+    G.cosmetics.owned = Object.assign({}, (blob.cosmetics && blob.cosmetics.owned) || {});
+    G.season = Object.assign(f.season, blob.season || {});
+    G.season.seen = Object.assign({}, (blob.season && blob.season.seen) || {});
+    G.parlor = typeof blob.parlor === 'string' ? blob.parlor : G.parlor;
+    G.onboarded = !!blob.onboarded;
+    G.tourDone = !!blob.tourDone;
+    G.achDone = blob.achDone || {};
+    G.achClaimed = blob.achClaimed || {};
+    G.lastSeen = typeof blob.lastSeen === 'number' ? blob.lastSeen : Date.now();
+    return true;
+  } catch (e) {
+    console.warn('[cloud restore]', e);
+    return false;
+  }
+}
+
+async function refreshCloudSaveStatus() {
+  const el = $('cloud-save-status');
+  if (!el) return;
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) {
+    el.textContent = 'Cloud save: not configured';
+    return;
+  }
+  try {
+    const row = await backend.pullSave();
+    if (!row) {
+      el.textContent = 'Cloud save: none yet — tap Backup to cloud';
+      return;
+    }
+    const when = new Date(row.updated_at || row.last_seen);
+    el.textContent = 'Cloud save: ' + when.toLocaleString() + ' · parlor "' +
+      ((row.save_blob && row.save_blob.parlor) || '—') + '"';
+  } catch (e) {
+    el.textContent = 'Cloud save: unavailable';
+  }
+}
+
+async function reconcileCloudSave(opts) {
+  const options = opts || {};
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return;
+  const cloud = await backend.pullSave();
+  const decision = backend.compareSaves(G.lastSeen, cloud);
+  if (decision.action === 'restore_cloud' && cloud && cloud.save_blob) {
+    if (applyCloudBlob(cloud.save_blob)) {
+      // Keep cloud lastSeen so offline earnings use the real away window.
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {}
+      renderAll();
+      updateVenueBanner();
+      if (!options.silent) toast('Restored newer cloud save', 'mint', 'ic-settings');
+      return 'restored';
+    }
+  } else if (decision.action === 'push_local') {
+    bumpCloudSave(true);
+  }
+  return decision.action;
+}
+
+function bumpCloudSave(force) {
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return;
+  backend.queueSavePush(() => cloudSavePayload(), {
+    force: !!force,
+    delayMs: force ? 300 : 5000,
+  });
+}
+
+async function backupToCloudNow() {
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) {
+    toast('Backend not configured', 'pink');
+    return;
+  }
+  try {
+    saveGame();
+    const p = cloudSavePayload();
+    await backend.pushSave(p.blob, p.lastSeen, { force: true });
+    await refreshCloudSaveStatus();
+    toast('Backed up to cloud', 'mint', 'ic-settings');
+  } catch (e) {
+    console.warn(e);
+    toast('Cloud backup failed', 'pink');
+  }
+}
+
+async function restoreFromCloudNow() {
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) {
+    toast('Backend not configured', 'pink');
+    return;
+  }
+  try {
+    const row = await backend.pullSave();
+    if (!row || !row.save_blob) {
+      toast('No cloud save found', 'gold');
+      return;
+    }
+    genericModal('ic-settings', 'Restore cloud save?', 'This replaces your current parlor with the cloud backup.', {
+      cancel: true, okText: 'Restore',
+      onOk: () => {
+        if (applyCloudBlob(row.save_blob)) {
+          saveGame();
+          closeModal('modal-generic');
+          closeModal('modal-settings');
+          toast('Cloud save restored', 'mint', 'ic-settings');
+          setTimeout(() => location.reload(), 400);
+        } else {
+          toast('Cloud save looked invalid', 'pink');
+        }
+      }
+    });
+  } catch (e) {
+    toast('Cloud restore failed', 'pink');
+  }
 }
 function roundRectC(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y);
@@ -2022,6 +2169,7 @@ function saveGame() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(G));
   } catch (e) { /* storage may be unavailable */ }
   bumpCloudScore(false);
+  bumpCloudSave(false);
 }
 function loadGame() {
   try {
@@ -3663,6 +3811,8 @@ function renderStats() {
   $('stats-grid').innerHTML = rows.map(r =>
     `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`
   ).join('');
+  refreshFriendCodeUI();
+  refreshCloudSaveStatus();
 }
 let coinBumpTimer = null;
 function bumpCoinChip() {
@@ -4216,7 +4366,9 @@ function wire() {
     refreshStats(); renderShop(); saveGame();
   });
 
-  // export / import / reset
+  // export / import / reset / cloud
+  $('btn-cloud-backup').addEventListener('click', () => { backupToCloudNow(); });
+  $('btn-cloud-restore').addEventListener('click', () => { restoreFromCloudNow(); });
   $('btn-export').addEventListener('click', () => {
     genericModal('ic-settings', 'Your save code', 'Copy this and keep it safe. Paste it on another device to transfer progress.', {
       textValue: exportSave(), readOnly: true, okText: 'Copy to clipboard',
@@ -4312,10 +4464,27 @@ function switchTab(name) {
   refreshGoalsAlert();
 }
 
+function applyOfflineEarningsIfAny() {
+  const off = computeOffline();
+  if (!off) return null;
+  R.offlineEarned = off.earned;
+  G.coins += off.earned;
+  G.stats.totalCoinsEarned += off.earned;
+  $('offline-sub').textContent = 'Away for ' + fmtTime(off.away) +
+    (off.capped ? ' (capped at 12h)' : '') + '. Your scoopers kept selling cones!';
+  $('offline-lines').innerHTML =
+    `<div class="earn-line"><span>Cones sold while away</span><b>${fmt(off.earned / Math.max(1,coneValue()))}</b></div>
+     <div class="earn-line"><span>Coins earned</span><b>+${fmt(off.earned)}</b></div>
+     <div class="earn-line"><span>Offline rate</span><b>${Math.round(offlineRate()*100)}%</b></div>`;
+  $('offline-double').style.display = off.earned > coneValue() * 5 ? 'block' : 'none';
+  setTimeout(() => openModal('modal-offline'), 350);
+  return off;
+}
+
 /* ============================================================
    INIT
    ============================================================ */
-function init() {
+async function init() {
   const had = loadGame();
 
   // sync settings toggles
@@ -4330,27 +4499,28 @@ function init() {
   updateBoostBanner();
   scheduleGold();
 
-  // offline earnings
-  if (had) {
-    const off = computeOffline();
-    if (off) {
-      R.offlineEarned = off.earned;
-      G.coins += off.earned;
-      G.stats.totalCoinsEarned += off.earned;
-      $('offline-sub').textContent = 'Away for ' + fmtTime(off.away) +
-        (off.capped ? ' (capped at 12h)' : '') + '. Your scoopers kept selling cones!';
-      $('offline-lines').innerHTML =
-        `<div class="earn-line"><span>Cones sold while away</span><b>${fmt(off.earned / Math.max(1,coneValue()))}</b></div>
-         <div class="earn-line"><span>Coins earned</span><b>+${fmt(off.earned)}</b></div>
-         <div class="earn-line"><span>Offline rate</span><b>${Math.round(offlineRate()*100)}%</b></div>`;
-      // offer "double it" only if meaningful
-      $('offline-double').style.display = off.earned > coneValue() * 5 ? 'block' : 'none';
-      setTimeout(() => openModal('modal-offline'), 350);
+  const backendReady = window.ScoopBackend && ScoopBackend.isConfigured();
+
+  // Cloud reconcile BEFORE offline earnings so lastSeen comes from the newest device.
+  if (backendReady && had && G.onboarded) {
+    try {
+      await backendBootstrap(G.parlor);
+    } catch (e) {
+      console.warn('[ScoopBackend] bootstrap', e);
+    }
+    applyOfflineEarningsIfAny();
+  } else if (had) {
+    applyOfflineEarningsIfAny();
+    if (backendReady) {
+      ScoopBackend.ensureSession().catch(e => console.warn('[ScoopBackend]', e));
     }
   } else {
     // first-time: tiny starter nudge so the first upgrade is reachable fast
     G.coins = 15;
     setTimeout(startOnboarding, 400);
+    if (backendReady) {
+      ScoopBackend.ensureSession().catch(e => console.warn('[ScoopBackend]', e));
+    }
   }
 
   // daily quests + alert dot
@@ -4372,15 +4542,6 @@ function init() {
   // mark any already-earned achievements as done WITHOUT firing toasts/sounds
   checkAchievements(true);
   refreshGoalsAlert();
-
-  // Supabase: anonymous session + profile + score sync (no-op if not configured)
-  if (had && G.onboarded) {
-    backendBootstrap(G.parlor);
-  } else if (!window.ScoopBackend || !ScoopBackend.isConfigured()) {
-    /* local-only mode */
-  } else {
-    ScoopBackend.ensureSession().catch(e => console.warn('[ScoopBackend]', e));
-  }
 }
 
 // kick off after DOM + (attempted) font load

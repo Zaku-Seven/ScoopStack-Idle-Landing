@@ -1,9 +1,11 @@
 /**
- * Scoop Stack — Supabase backend client (Phase 0–2)
+ * Scoop Stack — Supabase backend client (Phase 0–3)
  * Depends on: window.supabase (CDN), window.SCOOP_SUPABASE config
  */
 (function (global) {
   'use strict';
+
+  const SAVE_SCHEMA_VER = 1;
 
   const state = {
     client: null,
@@ -13,6 +15,8 @@
     lastSyncedCones: null,
     lastWeeklyDelta: 0,
     syncTimer: null,
+    saveTimer: null,
+    cloudSave: null,
   };
 
   function cfg() {
@@ -195,6 +199,78 @@
     return data || [];
   }
 
+  async function pushSave(saveBlob, lastSeenMs, opts) {
+    const sb = getClient();
+    if (!sb) return null;
+    await ensureSession();
+    const options = opts || {};
+    const blob = saveBlob && typeof saveBlob === 'object' ? saveBlob : null;
+    if (!blob) throw new Error('invalid save blob');
+    const iso = new Date(lastSeenMs || Date.now()).toISOString();
+    const { data, error } = await sb.rpc('push_save', {
+      p_blob: blob,
+      p_last_seen: iso,
+      p_schema_ver: options.schemaVer || SAVE_SCHEMA_VER,
+      p_force: !!options.force,
+    });
+    if (error) throw error;
+    state.cloudSave = data;
+    return data;
+  }
+
+  async function pullSave() {
+    const sb = getClient();
+    if (!sb) return null;
+    await ensureSession();
+    const { data, error } = await sb.rpc('pull_save');
+    if (error) throw error;
+    // PostgREST may return null or empty object when no row
+    if (!data || !data.user_id) {
+      state.cloudSave = null;
+      return null;
+    }
+    state.cloudSave = data;
+    return data;
+  }
+
+  function queueSavePush(getSave, opts) {
+    const options = opts || {};
+    const delay = options.delayMs == null ? 4000 : options.delayMs;
+    if (state.saveTimer) clearTimeout(state.saveTimer);
+    state.saveTimer = setTimeout(async () => {
+      try {
+        if (!isConfigured()) return;
+        const payload = typeof getSave === 'function' ? getSave() : getSave;
+        if (!payload || !payload.blob) return;
+        await pushSave(payload.blob, payload.lastSeen, {
+          force: !!options.force,
+          schemaVer: payload.schemaVer || SAVE_SCHEMA_VER,
+        });
+      } catch (e) {
+        console.warn('[ScoopBackend] save push failed', e);
+      }
+    }, delay);
+  }
+
+  /**
+   * Decide whether cloud or local should win.
+   * Returns { action: 'keep_local'|'restore_cloud'|'push_local', cloud }
+   */
+  function compareSaves(localLastSeenMs, cloudRow) {
+    if (!cloudRow || !cloudRow.save_blob) {
+      return { action: 'push_local', cloud: null };
+    }
+    const cloudMs = new Date(cloudRow.last_seen).getTime();
+    const localMs = Number(localLastSeenMs) || 0;
+    if (!localMs || cloudMs > localMs + 1500) {
+      return { action: 'restore_cloud', cloud: cloudRow };
+    }
+    if (localMs > cloudMs + 1500) {
+      return { action: 'push_local', cloud: cloudRow };
+    }
+    return { action: 'keep_local', cloud: cloudRow };
+  }
+
   async function init(parlorName) {
     if (!isConfigured()) {
       state.ready = false;
@@ -208,6 +284,7 @@
   }
 
   global.ScoopBackend = {
+    SAVE_SCHEMA_VER,
     isConfigured,
     getClient,
     ensureSession,
@@ -221,6 +298,10 @@
     sendFriendRequest,
     respondFriendRequest,
     listFriends,
+    pushSave,
+    pullSave,
+    queueSavePush,
+    compareSaves,
     get state() {
       return state;
     },

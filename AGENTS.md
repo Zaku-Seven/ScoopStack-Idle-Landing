@@ -1,0 +1,50 @@
+# AGENTS.md
+
+## Cursor Cloud specific instructions
+
+Scoop Stack is a static idle game (`play.html`) + landing page (`index.html`), with an
+optional **Supabase** backend for live leaderboards and friends.
+
+### Running the game (always)
+
+```
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000/play.html. Gameplay and offline earnings work fully offline via
+`localStorage` even when Supabase is not configured.
+
+### Supabase backend (Phases 0–2)
+
+Local stack (requires Docker + Supabase CLI):
+
+```
+# CLI lives at ~/.local/share/supabase after install from GitHub release tarball
+export PATH="$HOME/.local/share/supabase:$PATH"
+supabase start
+npm install
+npm run write-config   # writes js/config.js from `supabase status`
+npm run test:e2e       # real API e2e: auth, top 100, friends
+```
+
+- Migrations: `supabase/migrations/`
+- Client: `js/scoop-backend.js` (loaded by `play.html`)
+- Config: `js/config.js` (local demo keys after `write-config`; for production set
+  `window.SCOOP_SUPABASE = { url, anonKey }` or edit the file)
+- Anonymous auth must stay enabled (see `supabase/config.toml`)
+
+If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and
+Friends explains that a backend is required.
+
+### Gotchas
+
+- `play.html` references `manifest.webmanifest` and `icons/apple-touch-icon.png`, which do
+  **not** exist in the repo (expected 404s; PWA only).
+- Score sync is throttled and monotonic (`GREATEST`); do not write on every scoop tap.
+- Friend discovery is by **friend code**, not name search.
+- `weekly_cones` is seeded for future seasons/comps; Global board uses lifetime cones for now.
+
+### Lint / test / build
+
+- Lint/build: none for the static game.
+- Backend e2e: `npm run test:e2e` against a running Supabase.

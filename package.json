@@ -1,0 +1,14 @@
+{
+  "name": "scoopstack-backend-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "write-config": "node scripts/write-local-config.mjs",
+    "test:e2e": "node tests/e2e/supabase-slices.mjs",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.50.0"
+  }
+}

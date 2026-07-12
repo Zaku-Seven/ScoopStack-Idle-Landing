@@ -1,0 +1,9 @@
+# Generated local keys — safe for local supabase only.
+js/config.local.js
+.env
+.env.*
+!.env.example
+node_modules/
+.supabase/
+supabase/.temp/
+supabase/.branches/

@@ -310,6 +310,13 @@ button:disabled { cursor:default; }
 .cos-tile.active .cos-cta { color:var(--mint-deep); }
 .cos-cta .cost-coin { width:13px; height:13px; }
 /* leaderboard */
+.lb-tabs { display:flex; gap:6px; margin:4px 0 10px; }
+.lb-tab {
+  flex:1; border:none; font-family:inherit; font-weight:800; font-size:12px;
+  padding:8px 10px; border-radius:11px; background:var(--cream); color:var(--ink-soft);
+  box-shadow:0 2px 0 var(--cream-2); cursor:pointer;
+}
+.lb-tab.on { background:var(--pink); color:#fff; box-shadow:0 2px 0 var(--pink-deep); }
 .lb-list { margin:6px 0 10px; max-height:46vh; overflow-y:auto; }
 .lb-row { display:flex; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); }
 .lb-row.me { background:var(--mint); box-shadow:0 2px 0 var(--mint-deep); }
@@ -318,6 +325,22 @@ button:disabled { cursor:default; }
 .lb-name { flex:1 1 auto; font-weight:800; font-size:13px; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .lb-val { flex:0 0 auto; font-weight:800; color:var(--gold-deep); }
 .lb-row.me .lb-val { color:var(--mint-text); }
+.lb-status { font-size:11.5px; font-weight:700; color:var(--ink-soft); margin:0 2px 6px; text-align:left; }
+.friend-row { display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); text-align:left; }
+.friend-row .fr-mid { flex:1; min-width:0; }
+.friend-row .fr-name { font-weight:800; font-size:13px; }
+.friend-row .fr-meta { font-size:11px; font-weight:700; color:var(--ink-soft); }
+.friend-row .fr-actions { display:flex; gap:5px; flex:0 0 auto; }
+.friend-row .fr-btn {
+  border:none; font-family:inherit; font-weight:800; font-size:11px; padding:6px 9px;
+  border-radius:9px; cursor:pointer;
+}
+.friend-row .fr-btn.ok { background:var(--mint); color:var(--mint-text); box-shadow:0 2px 0 var(--mint-deep); }
+.friend-row .fr-btn.no { background:#E8DFD4; color:#7A6A5A; box-shadow:0 2px 0 #cfc3b5; }
+.friend-code-pill {
+  display:inline-block; margin-top:4px; padding:4px 8px; border-radius:8px;
+  background:var(--cream); font-weight:800; font-size:12px; letter-spacing:0.06em; color:var(--pink-text);
+}
 /* onboarding */
 .ob-field { text-align:left; margin:8px 0 14px; }
 .ob-field label { display:block; font-weight:800; font-size:12px; color:var(--ink-soft); margin:0 0 5px 2px; }
@@ -742,6 +765,7 @@ button:disabled { cursor:default; }
       <button class="icon-btn" id="btn-help" aria-label="How to play"><span class="help-q">?</span></button>
       <button class="icon-btn" id="btn-daily" aria-label="Daily reward"><svg class="btn-ic"><use href="#ic-gift"/></svg><span class="dot"></span></button>
       <button class="icon-btn" id="btn-leaderboard" aria-label="Leaderboard"><svg class="btn-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></button>
+      <button class="icon-btn" id="btn-friends" aria-label="Friends"><svg class="btn-ic" style="color:var(--mint-deep)"><use href="#ic-starw"/></svg><span class="dot" id="friends-dot" style="display:none"></span></button>
       <button class="icon-btn" id="btn-settings" aria-label="Settings"><svg class="btn-ic" style="color:var(--pink-text)"><use href="#ic-settings"/></svg></button>
     </div>
   </div>
@@ -908,7 +932,8 @@ button:disabled { cursor:default; }
     </div>
     <div class="section-head" style="margin-top:14px;">Your parlor</div>
     <div class="stats-grid" id="stats-grid"></div>
-    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Your progress is saved on this device only. Copy a save code to back it up so you never lose your parlor.</p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">——</b></p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Your progress is saved on this device. Live boards sync when Supabase is configured. Copy a save code to back it up.</p>
     <div style="margin-top:8px;">
       <button class="modal-btn secondary" id="btn-export">Copy save code</button>
       <button class="modal-btn secondary" id="btn-import">Paste save code</button>
@@ -954,11 +979,36 @@ button:disabled { cursor:default; }
   <div class="modal">
     <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
     <h2>Leaderboard</h2>
+    <div class="lb-tabs" role="tablist">
+      <button type="button" class="lb-tab on" data-lb="global" id="lb-tab-global">Global</button>
+      <button type="button" class="lb-tab" data-lb="friends" id="lb-tab-friends">Friends</button>
+    </div>
+    <p class="lb-status" id="lb-status"></p>
     <p id="lb-rank"></p>
     <div id="lb-list" class="lb-list"></div>
-    <p class="tiny-note">Rivals shown are benchmark parlors. A live global leaderboard can be wired in when you launch.</p>
+    <p class="tiny-note" id="lb-note">Live top 100 by cones served. Falls back to local rivals if you're offline.</p>
     <button class="modal-btn pink" id="lb-share">Share my parlor</button>
     <button class="modal-btn secondary" id="lb-close">Close</button>
+  </div>
+</div>
+
+<div class="modal-scrim" id="modal-friends">
+  <div class="modal">
+    <div class="big-emoji"><svg class="big-ic" style="color:var(--mint-deep)"><use href="#ic-starw"/></svg></div>
+    <h2>Friends</h2>
+    <p class="tiny-note" style="text-align:left;margin:0 2px 8px">Share your friend code. Add pals, then race them on the Friends leaderboard.</p>
+    <div class="ob-field" style="margin-bottom:8px">
+      <label>Your friend code</label>
+      <div class="friend-code-pill" id="my-friend-code">——</div>
+    </div>
+    <div class="ob-field">
+      <label for="friend-code-input">Add by friend code</label>
+      <input id="friend-code-input" type="text" maxlength="12" placeholder="e.g. ABCD2345" autocomplete="off" />
+    </div>
+    <button class="modal-btn pink" id="friend-add">Send request</button>
+    <div class="section-head" style="margin-top:14px">Your circle</div>
+    <div id="friends-list" class="lb-list"></div>
+    <button class="modal-btn secondary" id="friends-close">Close</button>
   </div>
 </div>
 
@@ -992,11 +1042,14 @@ button:disabled { cursor:default; }
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/scoop-backend.js"></script>
 <script>
 'use strict';
 /* ============================================================
    SCOOP STACK - idle ice cream game
-   Single-file engine. No external deps required.
+   Single-file engine. Supabase backend is optional (js/scoop-backend.js).
    ============================================================ */
 
 /* ---------------- number formatting ---------------- */
@@ -1307,22 +1360,161 @@ function renderSeason() {
      </div>`;
 }
 
-function lbBoard() {
+let LB_MODE = 'global'; // 'global' | 'friends'
+
+function lbBoardLocal() {
   const me = { n: (G.parlor || 'Your Parlor'), c: G.stats.cones, me: true };
   const rows = LB_GHOSTS.map(g => ({ n: g.n, c: g.c })).concat([me]);
   rows.sort((a, b) => b.c - a.c);
   return rows;
 }
-function renderLeaderboard() {
-  const board = lbBoard();
+
+function paintLeaderboard(board, statusText, noteText) {
   const rank = board.findIndex(r => r.me) + 1;
-  $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length} by cones served`;
+  const status = $('lb-status');
+  if (status) status.textContent = statusText || '';
+  const note = $('lb-note');
+  if (note && noteText) note.textContent = noteText;
+  if (rank > 0) {
+    $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length} by cones served`;
+  } else {
+    $('lb-rank').innerHTML = board.length
+      ? `Showing top <b>${board.length}</b> parlors`
+      : 'No scores yet — sell some cones!';
+  }
   $('lb-list').innerHTML = board.map((r, i) =>
     `<div class="lb-row${r.me ? ' me' : ''}">
-       <span class="lb-pos">#${i + 1}</span>
+       <span class="lb-pos">#${r.rank || (i + 1)}</span>
        <span class="lb-name">${r.me ? r.n + ' (you)' : r.n}</span>
        <span class="lb-val">${fmt(r.c)}</span>
-     </div>`).join('');
+     </div>`).join('') || '<p class="tiny-note">Nobody here yet.</p>';
+}
+
+async function renderLeaderboard() {
+  document.querySelectorAll('.lb-tab').forEach(t => {
+    t.classList.toggle('on', t.getAttribute('data-lb') === LB_MODE);
+  });
+  paintLeaderboard(lbBoardLocal(), 'Loading live board…', 'Live top 100 by cones served. Falls back to local rivals if you\'re offline.');
+
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) {
+    paintLeaderboard(
+      lbBoardLocal(),
+      'Offline demo board (Supabase not configured)',
+      'Connect Supabase to show the live top 100.'
+    );
+    return;
+  }
+
+  try {
+    await backend.syncScore({
+      cones: G.stats.cones,
+      stars: G.stars || 0,
+      weeklyDelta: 0,
+    });
+  } catch (e) { /* sync best-effort before fetch */ }
+
+  try {
+    const rows = LB_MODE === 'friends'
+      ? await backend.fetchFriendsLeaderboard(100)
+      : await backend.fetchLeaderboard(100, 'lifetime');
+    if (!rows || !rows.length) {
+      paintLeaderboard(
+        LB_MODE === 'friends' ? [{ n: G.parlor || 'Your Parlor', c: G.stats.cones, me: true }] : lbBoardLocal(),
+        LB_MODE === 'friends' ? 'No friends on the board yet' : 'Live board empty — you\'re early!',
+        LB_MODE === 'friends'
+          ? 'Add friends with a friend code, then check back.'
+          : 'Live top 100 by cones served.'
+      );
+      return;
+    }
+    const board = rows.map(r => ({
+      n: r.parlor_name,
+      c: Number(r.cones) || 0,
+      me: !!r.is_me,
+      rank: Number(r.rank) || 0,
+    }));
+    paintLeaderboard(
+      board,
+      LB_MODE === 'friends' ? 'Friends board (live)' : 'Global top 100 (live)',
+      LB_MODE === 'friends'
+        ? 'Accepted friends only, ranked by cones served.'
+        : 'Live top 100 by cones served.'
+    );
+  } catch (e) {
+    console.warn('[leaderboard]', e);
+    paintLeaderboard(lbBoardLocal(), 'Could not reach live board — showing local rivals', 'Check your connection / Supabase config.');
+  }
+}
+
+function refreshFriendCodeUI() {
+  const code = (window.ScoopBackend && ScoopBackend.state.profile && ScoopBackend.state.profile.friend_code) || '——';
+  const a = $('my-friend-code'); if (a) a.textContent = code;
+  const b = $('settings-friend-code'); if (b) b.textContent = code;
+}
+
+async function renderFriends() {
+  refreshFriendCodeUI();
+  const list = $('friends-list');
+  if (!list) return;
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) {
+    list.innerHTML = '<p class="tiny-note">Supabase is not configured — friends need a live backend.</p>';
+    return;
+  }
+  list.innerHTML = '<p class="tiny-note">Loading…</p>';
+  try {
+    const rows = await backend.listFriends();
+    const pendingIn = rows.filter(r => r.status === 'pending' && r.direction === 'incoming');
+    const dot = $('friends-dot');
+    if (dot) dot.style.display = pendingIn.length ? 'block' : 'none';
+    if (!rows.length) {
+      list.innerHTML = '<p class="tiny-note">No friends yet. Share your code or add someone else\'s.</p>';
+      return;
+    }
+    list.innerHTML = rows.map(r => {
+      if (r.status === 'pending' && r.direction === 'incoming') {
+        return `<div class="friend-row" data-id="${r.friendship_id}">
+          <div class="fr-mid"><div class="fr-name">${r.parlor_name}</div>
+          <div class="fr-meta">Wants to be friends · ${r.friend_code}</div></div>
+          <div class="fr-actions">
+            <button class="fr-btn ok" data-act="accept">Accept</button>
+            <button class="fr-btn no" data-act="decline">No</button>
+          </div></div>`;
+      }
+      if (r.status === 'pending') {
+        return `<div class="friend-row"><div class="fr-mid"><div class="fr-name">${r.parlor_name}</div>
+          <div class="fr-meta">Request sent · ${r.friend_code}</div></div></div>`;
+      }
+      return `<div class="friend-row"><div class="fr-mid"><div class="fr-name">${r.parlor_name}</div>
+        <div class="fr-meta">${fmt(r.cones_served)} cones · ${r.friend_code}</div></div></div>`;
+    }).join('');
+  } catch (e) {
+    console.warn('[friends]', e);
+    list.innerHTML = '<p class="tiny-note">Could not load friends.</p>';
+  }
+}
+
+async function backendBootstrap(parlorName) {
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return;
+  try {
+    await backend.init(parlorName || G.parlor || 'New Parlor');
+    refreshFriendCodeUI();
+    backend.queueScoreSync(() => ({ cones: G.stats.cones, stars: G.stars || 0 }), { force: true, delayMs: 400 });
+    renderFriends().catch(() => {});
+  } catch (e) {
+    console.warn('[ScoopBackend] init failed', e);
+  }
+}
+
+function bumpCloudScore(force) {
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return;
+  backend.queueScoreSync(
+    () => ({ cones: G.stats.cones, stars: G.stars || 0 }),
+    { force: !!force, delayMs: force ? 200 : 2000 }
+  );
 }
 function roundRectC(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y);
@@ -1451,6 +1643,7 @@ function finishOnboarding() {
   updateVenueBanner();
   closeModal('modal-onboard');
   saveGame();
+  backendBootstrap(v);
   setTimeout(() => { if (!G.tourDone) startTour(); }, 300);
 }
 
@@ -1820,17 +2013,15 @@ function doPrestige() {
   toast('Franchised! +' + gain + ' Stars', 'gold', 'ic-star');
   checkAchievements();
   saveGame();
+  bumpCloudScore(true);
   renderAll();
 }
-
-/* ============================================================
-   SAVE / LOAD
-   ============================================================ */
 function saveGame() {
   G.lastSeen = Date.now();
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(G));
   } catch (e) { /* storage may be unavailable */ }
+  bumpCloudScore(false);
 }
 function loadGame() {
   try {
@@ -3957,6 +4148,45 @@ function wire() {
   $('btn-leaderboard').addEventListener('click', () => { renderLeaderboard(); openModal('modal-leaderboard'); });
   $('lb-close').addEventListener('click', () => closeModal('modal-leaderboard'));
   $('lb-share').addEventListener('click', makeShareCard);
+  document.querySelectorAll('.lb-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      LB_MODE = tab.getAttribute('data-lb') || 'global';
+      renderLeaderboard();
+    });
+  });
+  $('btn-friends').addEventListener('click', () => { renderFriends(); openModal('modal-friends'); });
+  $('friends-close').addEventListener('click', () => closeModal('modal-friends'));
+  $('friend-add').addEventListener('click', async () => {
+    const input = $('friend-code-input');
+    const code = (input && input.value || '').trim();
+    if (!code) { toast('Enter a friend code', 'pink'); return; }
+    if (!window.ScoopBackend || !ScoopBackend.isConfigured()) {
+      toast('Backend not configured', 'pink'); return;
+    }
+    try {
+      await ScoopBackend.sendFriendRequest(code);
+      if (input) input.value = '';
+      toast('Friend request sent!', 'mint');
+      renderFriends();
+    } catch (e) {
+      toast((e && e.message) || 'Could not add friend', 'pink');
+    }
+  });
+  $('friends-list').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const row = btn.closest('[data-id]');
+    if (!row) return;
+    const id = row.getAttribute('data-id');
+    const accept = btn.getAttribute('data-act') === 'accept';
+    try {
+      await ScoopBackend.respondFriendRequest(id, accept);
+      toast(accept ? 'You\'re friends!' : 'Request declined', accept ? 'mint' : 'pink');
+      renderFriends();
+    } catch (err) {
+      toast((err && err.message) || 'Could not update request', 'pink');
+    }
+  });
   $('ob-start').addEventListener('click', finishOnboarding);
   const _obIn = $('ob-name');
   if (_obIn) {
@@ -4142,6 +4372,15 @@ function init() {
   // mark any already-earned achievements as done WITHOUT firing toasts/sounds
   checkAchievements(true);
   refreshGoalsAlert();
+
+  // Supabase: anonymous session + profile + score sync (no-op if not configured)
+  if (had && G.onboarded) {
+    backendBootstrap(G.parlor);
+  } else if (!window.ScoopBackend || !ScoopBackend.isConfigured()) {
+    /* local-only mode */
+  } else {
+    ScoopBackend.ensureSession().catch(e => console.warn('[ScoopBackend]', e));
+  }
 }
 
 // kick off after DOM + (attempted) font load

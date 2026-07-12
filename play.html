@@ -390,6 +390,13 @@ button:disabled { cursor:default; }
 .upg-buy.cant { background:#D9CFC4; color:#9a8a7a; box-shadow:0 3px 0 #c3b6a8; }
 .upg-buy.cant:active { transform:none; box-shadow:0 3px 0 #c3b6a8; }
 .upg-buy.nudge { animation: nudgePulse 1.05s ease-in-out infinite; }
+.upg-buy.adfree {
+  background:linear-gradient(180deg, #F6C544, #E8A81C);
+  color:#7A5320;
+  box-shadow:0 3px 0 #C2891A;
+}
+.upg-buy.adfree:active { transform:translateY(3px); box-shadow:0 0 0 #C2891A; }
+.upg-buy.adfree small { opacity:0.9; }
 @keyframes nudgePulse {
   0%, 100% { transform: scale(1); box-shadow: 0 3px 0 #2f9b74, 0 0 0 0 rgba(75,191,148,0.5); }
   50% { transform: scale(1.06); box-shadow: 0 3px 0 #2f9b74, 0 0 0 8px rgba(75,191,148,0); }
@@ -2080,6 +2087,7 @@ function freshState() {
     stats: {
       cones:0, taps:0, goldTaps:0, maxCombo:1,
       prestiges:0, totalStars:0, totalCoinsEarned:0,
+      shopLevelsBought:0, // every 6th shop level is a free ad reward
       playStart: Date.now(),
     },
     opts: { sound:true, music:true, haptic:true, sciFmt:false, camView:'climb' },
@@ -2756,31 +2764,105 @@ function renderQuests() {
 }
 
 /* ----- buying ----- */
+/** Next shop level is free after a rewarded ad (every 6th level: 6, 12, 18…). */
+function nextShopLevelIsAdFree() {
+  const n = G.stats.shopLevelsBought || 0;
+  return (n % 6) === 5;
+}
+/** How many paid levels you can buy before hitting the ad-free slot (0 = ad now). */
+function paidLevelsUntilAdFree() {
+  const n = G.stats.shopLevelsBought || 0;
+  if ((n % 6) === 5) return 0;
+  return 5 - (n % 6);
+}
+
+/**
+ * Simulate a rewarded ad. Swap this for a real SDK later.
+ * Calls onDone(true) if the player "watched", onDone(false) if cancelled.
+ */
+function watchRewardedAd(reason, onDone) {
+  const title = 'Watch a short ad?';
+  const sub = reason || 'Watch a short ad to claim a free upgrade.';
+  genericModal('ic-bolt', title, sub, {
+    cancel: true,
+    okText: 'Watch ad',
+    onOk: () => {
+      closeModal('modal-generic');
+      // Simulated reward — replace with real ad callback
+      setTimeout(() => {
+        if (typeof onDone === 'function') onDone(true);
+      }, 350);
+    },
+    onCancel: () => {
+      if (typeof onDone === 'function') onDone(false);
+    }
+  });
+}
+
+function grantShopLevels(u, count, cost) {
+  if (count < 1) return;
+  G.coins -= cost;
+  G.upg[u] += count;
+  G.stats.shopLevelsBought = (G.stats.shopLevelsBought || 0) + count;
+  qTrack('buys', count);
+  if (cost > 0) qTrack('spent', cost);
+  beep('buy');
+  haptic(6);
+  checkAchievements();
+  saveGame();
+  renderShop();
+  bumpCloudScore(false);
+}
+
 function buyUpgrade(u) {
+  // Ad-wall free upgrade: always ×1, no coins
+  if (nextShopLevelIsAdFree()) {
+    const def = UPGRADES.find(x => x.id === u);
+    watchRewardedAd(
+      'Free upgrade unlocked! Watch a short ad to claim +1 ' + (def ? def.name : 'upgrade') + '.',
+      (ok) => {
+        if (!ok) return;
+        if (!nextShopLevelIsAdFree()) return; // raced
+        G.upg[u] += 1;
+        G.stats.shopLevelsBought = (G.stats.shopLevelsBought || 0) + 1;
+        qTrack('buys', 1);
+        beep('buy');
+        haptic(8);
+        toast('Free upgrade! +1 ' + (def ? def.name : ''), 'gold', 'ic-bolt');
+        fxConfettiSmall();
+        checkAchievements();
+        saveGame();
+        renderShop();
+        bumpCloudScore(false);
+      }
+    );
+    return;
+  }
+
   let count, cost;
+  const untilAd = paidLevelsUntilAdFree();
   if (R.buyAmt === 'max') {
     count = maxAffordable(u);
     if (count < 1) return;
+    count = Math.min(count, untilAd);
     cost = bulkCost(u, count);
   } else {
     count = R.buyAmt;
+    count = Math.min(count, untilAd);
     cost = bulkCost(u, count);
     if (G.coins < cost) {
-      // try to buy as many as affordable up to count
       const aff = maxAffordable(u);
       if (aff < 1) return;
-      count = Math.min(count, aff);
+      count = Math.min(count, aff, untilAd);
       cost = bulkCost(u, count);
     }
   }
   if (G.coins < cost || count < 1) return;
-  G.coins -= cost;
-  G.upg[u] += count;
-  qTrack('buys', count); qTrack('spent', cost);
-  beep('buy');
-  haptic(6);
-  checkAchievements();
-  renderShop();
+  grantShopLevels(u, count, cost);
+  // If the next level is now ad-free, nudge the player
+  if (nextShopLevelIsAdFree()) {
+    setTimeout(() => toast('Free upgrade ready — watch an ad!', 'gold', 'ic-bolt'), 280);
+  }
 }
 function buyPerk(p) {
   const def = PERKS.find(x => x.id === p);
@@ -3997,19 +4079,35 @@ function renderShop() {
       continue;
     }
     let count, cost;
-    if (R.buyAmt === 'max') { count = Math.max(1, maxAffordable(def.id)); cost = bulkCost(def.id, Math.max(1,maxAffordable(def.id))); }
-    else { count = R.buyAmt; cost = bulkCost(def.id, count); }
-    const afford = G.coins >= (R.buyAmt === 'max' ? bulkCost(def.id, Math.max(1, maxAffordable(def.id))) : cost) && (R.buyAmt !== 'max' || maxAffordable(def.id) >= 1);
+    const adFree = nextShopLevelIsAdFree();
+    const untilAd = paidLevelsUntilAdFree();
+    if (adFree) {
+      count = 1;
+      cost = 0;
+    } else if (R.buyAmt === 'max') {
+      count = Math.max(1, Math.min(maxAffordable(def.id), untilAd));
+      cost = bulkCost(def.id, count);
+    } else {
+      count = Math.min(R.buyAmt, untilAd);
+      cost = bulkCost(def.id, count);
+    }
+    const afford = adFree || (
+      G.coins >= cost && (R.buyAmt !== 'max' || maxAffordable(def.id) >= 1)
+    );
 
     const row = document.createElement('div');
     row.className = 'upg-row' + (afford ? ' buyable' : '');
     row.dataset.id = def.id;
 
-    const amtLabel = R.buyAmt === 'max' ? ('×' + Math.max(1, maxAffordable(def.id))) : ('×' + count);
-    const costShow = R.buyAmt === 'max'
-      ? (maxAffordable(def.id) >= 1 ? fmt(bulkCost(def.id, maxAffordable(def.id))) : fmt(upgCost(def.id, owned)))
-      : fmt(cost);
+    const amtLabel = '×' + count;
+    const costShow = adFree ? 'FREE' : (
+      R.buyAmt === 'max' && maxAffordable(def.id) < 1
+        ? fmt(upgCost(def.id, owned))
+        : fmt(cost)
+    );
     const nudge = (afford && shouldNudge() && def.id === 'value') ? ' nudge' : '';
+    const adCls = adFree ? ' adfree' : '';
+    const subLabel = adFree ? 'watch ad' : ('buy ' + amtLabel);
 
     row.innerHTML =
       `<div class="upg-icon ${def.cls}"><svg viewBox="0 0 24 24"><use href="#${def.icon}"/></svg></div>
@@ -4017,9 +4115,9 @@ function renderShop() {
          <div class="upg-name">${def.name} <span class="upg-lv">Lv ${owned}</span></div>
          <div class="upg-desc">${def.desc(owned)}</div>
        </div>
-       <button class="upg-buy ${afford ? '' : 'cant'}${nudge}" data-buy="${def.id}">
-         <span><svg class="cost-coin"><use href="#ic-coin"/></svg>${costShow}</span>
-         <small>buy ${amtLabel}</small>
+       <button class="upg-buy ${afford ? '' : 'cant'}${nudge}${adCls}" data-buy="${def.id}">
+         <span>${adFree ? '' : '<svg class="cost-coin"><use href="#ic-coin"/></svg>'}${costShow}</span>
+         <small>${subLabel}</small>
        </button>`;
     list.appendChild(row);
   }
@@ -4032,29 +4130,39 @@ function shouldNudge() {
 function updateShopAffordability() {
   // lightweight: just update buyable state + cost text without full rebuild
   const rows = $('shop-list').children;
+  const adFree = nextShopLevelIsAdFree();
+  const untilAd = paidLevelsUntilAdFree();
   for (const row of rows) {
     const id = row.dataset.id;
     if (!id) continue;
     const owned = G.upg[id];
     let cost, count, afford;
-    if (R.buyAmt === 'max') {
+    if (adFree) {
+      count = 1;
+      cost = 0;
+      afford = true;
+    } else if (R.buyAmt === 'max') {
       const m = maxAffordable(id);
-      count = Math.max(1, m);
-      cost = m >= 1 ? bulkCost(id, m) : upgCost(id, owned);
+      count = Math.max(1, Math.min(m, untilAd));
+      cost = m >= 1 ? bulkCost(id, count) : upgCost(id, owned);
       afford = m >= 1;
     } else {
-      count = R.buyAmt;
+      count = Math.min(R.buyAmt, untilAd);
       cost = bulkCost(id, count);
       afford = G.coins >= cost;
     }
     const btn = row.querySelector('[data-buy]');
     if (btn) {
       btn.classList.toggle('cant', !afford);
+      btn.classList.toggle('adfree', adFree);
       btn.classList.toggle('nudge', afford && shouldNudge() && id === 'value');
-      btn.innerHTML = `<span><svg class="cost-coin"><use href="#ic-coin"/></svg>${fmt(cost)}</span><small>buy ×${count}</small>`;
+      if (adFree) {
+        btn.innerHTML = `<span>FREE</span><small>watch ad</small>`;
+      } else {
+        btn.innerHTML = `<span><svg class="cost-coin"><use href="#ic-coin"/></svg>${fmt(cost)}</span><small>buy ×${count}</small>`;
+      }
     }
     row.classList.toggle('buyable', afford);
-    // update level badge live (auto-scoopers etc. don't change but cheap)
     const lv = row.querySelector('.upg-lv');
     if (lv) lv.textContent = 'Lv ' + owned;
   }
@@ -4349,6 +4457,7 @@ function genericModal(iconId, title, sub, opts) {
   cancel.style.display = opts.cancel ? 'block' : 'none';
   $('gen-ok').textContent = opts.okText || 'OK';
   R.genOk = opts.onOk || (() => closeModal('modal-generic'));
+  R.genCancel = opts.onCancel || null;
   openModal('modal-generic');
 }
 
@@ -4611,7 +4720,12 @@ function wire() {
 
   // generic modal buttons
   $('gen-ok').addEventListener('click', () => { if (R.genOk) R.genOk(); });
-  $('gen-cancel').addEventListener('click', () => closeModal('modal-generic'));
+  $('gen-cancel').addEventListener('click', () => {
+    const cb = R.genCancel;
+    R.genCancel = null;
+    closeModal('modal-generic');
+    if (cb) cb();
+  });
 
   // offline modal
   $('offline-collect').addEventListener('click', () => { closeModal('modal-offline'); });

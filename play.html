@@ -310,10 +310,10 @@ button:disabled { cursor:default; }
 .cos-tile.active .cos-cta { color:var(--mint-deep); }
 .cos-cta .cost-coin { width:13px; height:13px; }
 /* leaderboard */
-.lb-tabs { display:flex; gap:6px; margin:4px 0 10px; }
+.lb-tabs { display:flex; gap:4px; margin:4px 0 10px; flex-wrap:wrap; }
 .lb-tab {
-  flex:1; border:none; font-family:inherit; font-weight:800; font-size:12px;
-  padding:8px 10px; border-radius:11px; background:var(--cream); color:var(--ink-soft);
+  flex:1 1 22%; min-width:64px; border:none; font-family:inherit; font-weight:800; font-size:11px;
+  padding:7px 6px; border-radius:11px; background:var(--cream); color:var(--ink-soft);
   box-shadow:0 2px 0 var(--cream-2); cursor:pointer;
 }
 .lb-tab.on { background:var(--pink); color:#fff; box-shadow:0 2px 0 var(--pink-deep); }
@@ -764,8 +764,7 @@ button:disabled { cursor:default; }
     <div id="topbtns">
       <button class="icon-btn" id="btn-help" aria-label="How to play"><span class="help-q">?</span></button>
       <button class="icon-btn" id="btn-daily" aria-label="Daily reward"><svg class="btn-ic"><use href="#ic-gift"/></svg><span class="dot"></span></button>
-      <button class="icon-btn" id="btn-leaderboard" aria-label="Leaderboard"><svg class="btn-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></button>
-      <button class="icon-btn" id="btn-friends" aria-label="Friends"><svg class="btn-ic" style="color:var(--mint-deep)"><use href="#ic-starw"/></svg><span class="dot" id="friends-dot" style="display:none"></span></button>
+      <button class="icon-btn" id="btn-social" aria-label="Social"><svg class="btn-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg><span class="dot" id="social-dot" style="display:none"></span></button>
       <button class="icon-btn" id="btn-settings" aria-label="Settings"><svg class="btn-ic" style="color:var(--pink-text)"><use href="#ic-settings"/></svg></button>
     </div>
   </div>
@@ -978,40 +977,82 @@ button:disabled { cursor:default; }
   </div>
 </div>
 
-<div class="modal-scrim" id="modal-leaderboard">
+<div class="modal-scrim" id="modal-social">
   <div class="modal">
     <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
-    <h2>Leaderboard</h2>
+    <h2>Social</h2>
     <div class="lb-tabs" role="tablist">
-      <button type="button" class="lb-tab on" data-lb="global" id="lb-tab-global">Global</button>
-      <button type="button" class="lb-tab" data-lb="friends" id="lb-tab-friends">Friends</button>
+      <button type="button" class="lb-tab on" data-social="board" id="social-tab-board">Board</button>
+      <button type="button" class="lb-tab" data-social="friends" id="social-tab-friends">Friends</button>
+      <button type="button" class="lb-tab" data-social="season" id="social-tab-season">Season</button>
+      <button type="button" class="lb-tab" data-social="clan" id="social-tab-clan">Clan</button>
     </div>
-    <p class="lb-status" id="lb-status"></p>
-    <p id="lb-rank"></p>
-    <div id="lb-list" class="lb-list"></div>
-    <p class="tiny-note" id="lb-note">Live top 100 by cones served. Falls back to local rivals if you're offline.</p>
-    <button class="modal-btn pink" id="lb-share">Share my parlor</button>
-    <button class="modal-btn secondary" id="lb-close">Close</button>
-  </div>
-</div>
 
-<div class="modal-scrim" id="modal-friends">
-  <div class="modal">
-    <div class="big-emoji"><svg class="big-ic" style="color:var(--mint-deep)"><use href="#ic-starw"/></svg></div>
-    <h2>Friends</h2>
-    <p class="tiny-note" style="text-align:left;margin:0 2px 8px">Share your friend code. Add pals, then race them on the Friends leaderboard.</p>
-    <div class="ob-field" style="margin-bottom:8px">
-      <label>Your friend code</label>
-      <div class="friend-code-pill" id="my-friend-code">——</div>
+    <!-- Board / Season rankings -->
+    <div id="social-pane-board">
+      <p class="lb-status" id="lb-status"></p>
+      <p id="lb-rank"></p>
+      <div id="lb-list" class="lb-list"></div>
+      <p class="tiny-note" id="lb-note">Live top 100 by cones served. Falls back to local rivals if you're offline.</p>
+      <button class="modal-btn pink" id="lb-share">Share my parlor</button>
     </div>
-    <div class="ob-field">
-      <label for="friend-code-input">Add by friend code</label>
-      <input id="friend-code-input" type="text" maxlength="12" placeholder="e.g. ABCD2345" autocomplete="off" />
+
+    <!-- Friends manage -->
+    <div id="social-pane-friends" style="display:none;text-align:left">
+      <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then race them on the Board → Friends rankings (Season tab for cups).</p>
+      <div class="ob-field" style="margin-bottom:8px">
+        <label>Your friend code</label>
+        <div class="friend-code-pill" id="my-friend-code">——</div>
+      </div>
+      <div class="ob-field">
+        <label for="friend-code-input">Add by friend code</label>
+        <input id="friend-code-input" type="text" maxlength="12" placeholder="e.g. ABCD2345" autocomplete="off" />
+      </div>
+      <button class="modal-btn pink" id="friend-add">Send request</button>
+      <button class="modal-btn secondary" id="friends-open-board">Friends board</button>
+      <div class="section-head" style="margin-top:14px">Your circle</div>
+      <div id="friends-list" class="lb-list"></div>
     </div>
-    <button class="modal-btn pink" id="friend-add">Send request</button>
-    <div class="section-head" style="margin-top:14px">Your circle</div>
-    <div id="friends-list" class="lb-list"></div>
-    <button class="modal-btn secondary" id="friends-close">Close</button>
+
+    <!-- Clan manage -->
+    <div id="social-pane-clan" style="display:none">
+      <div id="clan-empty">
+        <p class="tiny-note" style="text-align:left;margin:0 2px 10px">Team up. Scoop together. Climb the clan board each Scoop Cup season.</p>
+        <div class="ob-field">
+          <label for="clan-create-name">Create a clan</label>
+          <input id="clan-create-name" type="text" maxlength="18" placeholder="e.g. Minty Mafia" autocomplete="off" />
+        </div>
+        <div class="ob-field">
+          <label for="clan-create-tag">Tag <span style="font-weight:600;color:var(--ink-soft)">(optional, 2–5 letters)</span></label>
+          <input id="clan-create-tag" type="text" maxlength="5" placeholder="e.g. MINT" autocomplete="off" style="text-transform:uppercase" />
+        </div>
+        <button class="modal-btn pink" id="clan-create">Create a clan</button>
+        <div class="section-head" style="margin-top:14px">Or join</div>
+        <div class="ob-field">
+          <label for="clan-join-code">Clan invite code</label>
+          <input id="clan-join-code" type="text" maxlength="8" placeholder="e.g. AB12CD" autocomplete="off" />
+        </div>
+        <button class="modal-btn secondary" id="clan-join">Join with code</button>
+        <p class="tiny-note" style="text-align:left;margin:10px 2px 0">One clan at a time · Max 20 scoopers</p>
+      </div>
+      <div id="clan-home" style="display:none;text-align:left">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+          <div>
+            <div style="font-weight:800;font-size:18px;color:var(--pink-text)" id="clan-home-name">—</div>
+            <div class="tiny-note" style="margin:2px 0 0" id="clan-home-meta">—</div>
+          </div>
+          <div class="friend-code-pill" id="clan-home-code">——</div>
+        </div>
+        <div class="stats-grid" id="clan-home-stats" style="margin:10px 0"></div>
+        <div class="section-head">Members</div>
+        <div id="clan-members" class="lb-list"></div>
+        <button class="modal-btn pink" id="clan-open-board">Clan board</button>
+        <button class="modal-btn secondary" id="clan-copy-code">Copy invite code</button>
+        <button class="txt-btn" id="clan-leave" style="color:var(--pink-deep)">Leave clan</button>
+      </div>
+    </div>
+
+    <button class="modal-btn secondary" id="social-close">Close</button>
   </div>
 </div>
 
@@ -1363,7 +1404,10 @@ function renderSeason() {
      </div>`;
 }
 
-let LB_MODE = 'global'; // 'global' | 'friends'
+let SOCIAL_TAB = 'board'; // 'board' | 'friends' | 'season' | 'clan'
+let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' — ranking shown in board pane
+let CACHED_CLAN = null;
+let CACHED_SEASON = null;
 
 function lbBoardLocal() {
   const me = { n: (G.parlor || 'Your Parlor'), c: G.stats.cones, me: true };
@@ -1379,7 +1423,7 @@ function paintLeaderboard(board, statusText, noteText) {
   const note = $('lb-note');
   if (note && noteText) note.textContent = noteText;
   if (rank > 0) {
-    $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length} by cones served`;
+    $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length}`;
   } else {
     $('lb-rank').innerHTML = board.length
       ? `Showing top <b>${board.length}</b> parlors`
@@ -1388,65 +1432,163 @@ function paintLeaderboard(board, statusText, noteText) {
   $('lb-list').innerHTML = board.map((r, i) =>
     `<div class="lb-row${r.me ? ' me' : ''}">
        <span class="lb-pos">#${r.rank || (i + 1)}</span>
-       <span class="lb-name">${r.me ? r.n + ' (you)' : r.n}</span>
+       <span class="lb-name">${r.me ? r.n + ' (you)' : r.n}${r.role === 'owner' ? ' ★' : ''}</span>
        <span class="lb-val">${fmt(r.c)}</span>
      </div>`).join('') || '<p class="tiny-note">Nobody here yet.</p>';
 }
 
-async function renderLeaderboard() {
-  document.querySelectorAll('.lb-tab').forEach(t => {
-    t.classList.toggle('on', t.getAttribute('data-lb') === LB_MODE);
-  });
-  paintLeaderboard(lbBoardLocal(), 'Loading live board…', 'Live top 100 by cones served. Falls back to local rivals if you\'re offline.');
+function mapLbRows(rows) {
+  return (rows || []).map(r => ({
+    n: r.parlor_name,
+    c: Number(r.cones) || 0,
+    me: !!r.is_me,
+    rank: Number(r.rank) || 0,
+    role: r.role || '',
+  }));
+}
 
+function showSocialPanes() {
+  const board = SOCIAL_TAB === 'board' || SOCIAL_TAB === 'season';
+  const friends = SOCIAL_TAB === 'friends';
+  const clan = SOCIAL_TAB === 'clan';
+  const pb = $('social-pane-board');
+  const pf = $('social-pane-friends');
+  const pc = $('social-pane-clan');
+  if (pb) pb.style.display = board ? 'block' : 'none';
+  if (pf) pf.style.display = friends ? 'block' : 'none';
+  if (pc) pc.style.display = clan ? 'block' : 'none';
+  document.querySelectorAll('.lb-tab[data-social]').forEach(t => {
+    t.classList.toggle('on', t.getAttribute('data-social') === SOCIAL_TAB);
+  });
+}
+
+async function renderBoardRankings() {
+  paintLeaderboard(lbBoardLocal(), 'Loading live board…', 'Live boards by cones served.');
   const backend = window.ScoopBackend;
   if (!backend || !backend.isConfigured()) {
     paintLeaderboard(
       lbBoardLocal(),
       'Offline demo board (Supabase not configured)',
-      'Connect Supabase to show the live top 100.'
+      'Connect Supabase to show live boards.'
     );
     return;
   }
-
   try {
     await backend.syncScore({
       cones: G.stats.cones,
       stars: G.stars || 0,
       weeklyDelta: 0,
     });
-  } catch (e) { /* sync best-effort before fetch */ }
+  } catch (e) { /* best-effort */ }
 
   try {
-    const rows = LB_MODE === 'friends'
-      ? await backend.fetchFriendsLeaderboard(100)
-      : await backend.fetchLeaderboard(100, 'lifetime');
-    if (!rows || !rows.length) {
-      paintLeaderboard(
-        LB_MODE === 'friends' ? [{ n: G.parlor || 'Your Parlor', c: G.stats.cones, me: true }] : lbBoardLocal(),
-        LB_MODE === 'friends' ? 'No friends on the board yet' : 'Live board empty — you\'re early!',
-        LB_MODE === 'friends'
-          ? 'Add friends with a friend code, then check back.'
-          : 'Live top 100 by cones served.'
-      );
-      return;
+    let rows = [];
+    let status = '';
+    let note = '';
+    if (LB_MODE === 'friends') {
+      rows = await backend.fetchFriendsLeaderboard(100);
+      status = rows.length ? 'Friends board (live)' : 'No friends on the board yet';
+      note = 'Accepted friends only · lifetime cones.';
+      if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
+    } else if (LB_MODE === 'season') {
+      const season = CACHED_SEASON || await backend.getActiveSeason();
+      CACHED_SEASON = season;
+      rows = await backend.fetchSeasonLeaderboard(100);
+      if (!season) {
+        status = 'No Scoop Cup right now';
+        note = 'Keep scooping — the next cup will open soon.';
+        rows = [];
+      } else {
+        const leftMs = Math.max(0, new Date(season.ends_at).getTime() - Date.now());
+        status = season.name + ' (live)';
+        note = season.name + ' · ' + fmtTime(leftMs / 1000) + ' left · season cones only';
+        if (!rows.length) status = season.name + ' — be the first on the board!';
+      }
+    } else if (LB_MODE === 'clan') {
+      rows = await backend.fetchClanLeaderboard(100);
+      const clan = CACHED_CLAN || await backend.getMyClan();
+      CACHED_CLAN = clan;
+      if (!clan) {
+        status = 'Join a Scoop Clan to race as a team';
+        note = 'Open the Clan tab to create or join with a code.';
+        rows = [];
+      } else {
+        status = clan.name + ' clan board (live)';
+        note = 'Clan mates · Scoop Cup cones (lifetime if no season).';
+      }
+    } else {
+      rows = await backend.fetchLeaderboard(100, 'lifetime');
+      status = rows.length ? 'Global top 100 (live)' : 'Live board empty — you\'re early!';
+      note = 'Live top 100 by lifetime cones served.';
     }
-    const board = rows.map(r => ({
-      n: r.parlor_name,
-      c: Number(r.cones) || 0,
-      me: !!r.is_me,
-      rank: Number(r.rank) || 0,
-    }));
-    paintLeaderboard(
-      board,
-      LB_MODE === 'friends' ? 'Friends board (live)' : 'Global top 100 (live)',
-      LB_MODE === 'friends'
-        ? 'Accepted friends only, ranked by cones served.'
-        : 'Live top 100 by cones served.'
-    );
+    paintLeaderboard(mapLbRows(rows), status, note);
   } catch (e) {
     console.warn('[leaderboard]', e);
     paintLeaderboard(lbBoardLocal(), 'Could not reach live board — showing local rivals', 'Check your connection / Supabase config.');
+  }
+}
+
+async function renderSocial() {
+  showSocialPanes();
+  if (SOCIAL_TAB === 'board') {
+    if (LB_MODE !== 'friends' && LB_MODE !== 'clan') LB_MODE = 'global';
+    await renderBoardRankings();
+  } else if (SOCIAL_TAB === 'season') {
+    LB_MODE = 'season';
+    await renderBoardRankings();
+  } else if (SOCIAL_TAB === 'friends') {
+    await renderFriends();
+  } else if (SOCIAL_TAB === 'clan') {
+    await renderClan();
+  }
+}
+
+/** @deprecated use renderSocial */
+async function renderLeaderboard() {
+  SOCIAL_TAB = LB_MODE === 'season' ? 'season' : 'board';
+  await renderSocial();
+}
+
+async function renderClan() {
+  const backend = window.ScoopBackend;
+  const empty = $('clan-empty');
+  const home = $('clan-home');
+  if (!backend || !backend.isConfigured()) {
+    if (empty) empty.style.display = 'block';
+    if (home) home.style.display = 'none';
+    return;
+  }
+  try {
+    const clan = await backend.getMyClan();
+    CACHED_CLAN = clan;
+    if (!clan) {
+      if (empty) empty.style.display = 'block';
+      if (home) home.style.display = 'none';
+      return;
+    }
+    if (empty) empty.style.display = 'none';
+    if (home) home.style.display = 'block';
+    $('clan-home-name').textContent = clan.tag ? (clan.name + ' [' + clan.tag + ']') : clan.name;
+    $('clan-home-meta').textContent =
+      clan.member_count + ' / ' + clan.max_members + ' members · you: ' +
+      (clan.my_role === 'owner' ? 'Owner' : 'Member');
+    $('clan-home-code').textContent = clan.invite_code || '——';
+    $('clan-home-stats').innerHTML = [
+      ['Your season', fmt(clan.my_season_cones || 0)],
+      ['Clan season', fmt(clan.clan_season_cones || 0)],
+    ].map(r => `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`).join('');
+    const members = clan.members || [];
+    $('clan-members').innerHTML = members.map(m =>
+      `<div class="friend-row">
+        <div class="fr-mid">
+          <div class="fr-name">${m.is_me ? m.parlor_name + ' (you)' : m.parlor_name}${m.role === 'owner' ? ' ★' : ''}</div>
+          <div class="fr-meta">${fmt(m.season_cones || 0)} season · ${fmt(m.lifetime_cones || 0)} lifetime</div>
+        </div>
+      </div>`
+    ).join('') || '<p class="tiny-note">No members yet.</p>';
+  } catch (e) {
+    console.warn('[clan]', e);
+    toast('Could not load clan', 'pink');
   }
 }
 
@@ -1469,8 +1611,10 @@ async function renderFriends() {
   try {
     const rows = await backend.listFriends();
     const pendingIn = rows.filter(r => r.status === 'pending' && r.direction === 'incoming');
-    const dot = $('friends-dot');
+    const dot = $('social-dot');
     if (dot) dot.style.display = pendingIn.length ? 'block' : 'none';
+    const btn = $('btn-social');
+    if (btn) btn.classList.toggle('has-alert', pendingIn.length > 0);
     if (!rows.length) {
       list.innerHTML = '<p class="tiny-note">No friends yet. Share your code or add someone else\'s.</p>';
       return;
@@ -1506,6 +1650,8 @@ async function backendBootstrap(parlorName) {
     refreshFriendCodeUI();
     backend.queueScoreSync(() => ({ cones: G.stats.cones, stars: G.stars || 0 }), { force: true, delayMs: 400 });
     await reconcileCloudSave({ silent: false });
+    try { CACHED_SEASON = await backend.getActiveSeason(); } catch (e) {}
+    try { CACHED_CLAN = await backend.getMyClan(); } catch (e) {}
     renderFriends().catch(() => {});
     refreshCloudSaveStatus();
   } catch (e) {
@@ -4295,17 +4441,81 @@ function wire() {
 
   // settings
   $('btn-settings').addEventListener('click', () => { renderStats(); openModal('modal-settings'); });
-  $('btn-leaderboard').addEventListener('click', () => { renderLeaderboard(); openModal('modal-leaderboard'); });
-  $('lb-close').addEventListener('click', () => closeModal('modal-leaderboard'));
+  // Social hub (Board / Friends / Season / Clan) — single top icon for mobile space
+  $('btn-social').addEventListener('click', () => {
+    SOCIAL_TAB = 'board';
+    LB_MODE = 'global';
+    renderSocial();
+    openModal('modal-social');
+  });
+  $('social-close').addEventListener('click', () => closeModal('modal-social'));
   $('lb-share').addEventListener('click', makeShareCard);
-  document.querySelectorAll('.lb-tab').forEach(tab => {
+  document.querySelectorAll('.lb-tab[data-social]').forEach(tab => {
     tab.addEventListener('click', () => {
-      LB_MODE = tab.getAttribute('data-lb') || 'global';
-      renderLeaderboard();
+      SOCIAL_TAB = tab.getAttribute('data-social') || 'board';
+      if (SOCIAL_TAB === 'board') LB_MODE = 'global';
+      if (SOCIAL_TAB === 'season') LB_MODE = 'season';
+      renderSocial();
     });
   });
-  $('btn-friends').addEventListener('click', () => { renderFriends(); openModal('modal-friends'); });
-  $('friends-close').addEventListener('click', () => closeModal('modal-friends'));
+  $('clan-create').addEventListener('click', async () => {
+    const name = ($('clan-create-name') && $('clan-create-name').value || '').trim();
+    const tag = ($('clan-create-tag') && $('clan-create-tag').value || '').trim();
+    if (!name) { toast('Name your clan', 'pink'); return; }
+    try {
+      await ScoopBackend.createClan(name, tag || null);
+      toast('Clan minted!', 'mint', 'ic-franchise');
+      if ($('clan-create-name')) $('clan-create-name').value = '';
+      if ($('clan-create-tag')) $('clan-create-tag').value = '';
+      renderClan();
+    } catch (e) {
+      toast((e && e.message) || 'Could not create clan', 'pink');
+    }
+  });
+  $('clan-join').addEventListener('click', async () => {
+    const code = ($('clan-join-code') && $('clan-join-code').value || '').trim();
+    if (!code) { toast('Enter a clan code', 'pink'); return; }
+    try {
+      await ScoopBackend.joinClan(code);
+      toast('Welcome to the clan!', 'mint', 'ic-franchise');
+      if ($('clan-join-code')) $('clan-join-code').value = '';
+      renderClan();
+    } catch (e) {
+      toast((e && e.message) || 'Could not join clan', 'pink');
+    }
+  });
+  $('clan-copy-code').addEventListener('click', () => {
+    const code = ($('clan-home-code') && $('clan-home-code').textContent || '').trim();
+    if (!code || code === '——') return;
+    try { navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {}
+    toast('Invite code copied', 'mint');
+  });
+  $('clan-open-board').addEventListener('click', () => {
+    SOCIAL_TAB = 'board';
+    LB_MODE = 'clan';
+    renderSocial();
+  });
+  $('friends-open-board').addEventListener('click', () => {
+    SOCIAL_TAB = 'board';
+    LB_MODE = 'friends';
+    renderSocial();
+  });
+  $('clan-leave').addEventListener('click', () => {
+    genericModal('ic-franchise', 'Leave clan?', 'You can join another Scoop Clan later with an invite code.', {
+      cancel: true, okText: 'Leave clan',
+      onOk: async () => {
+        try {
+          await ScoopBackend.leaveClan();
+          CACHED_CLAN = null;
+          closeModal('modal-generic');
+          toast('Left the clan', 'gold');
+          renderClan();
+        } catch (e) {
+          toast((e && e.message) || 'Could not leave', 'pink');
+        }
+      }
+    });
+  });
   $('friend-add').addEventListener('click', async () => {
     const input = $('friend-code-input');
     const code = (input && input.value || '').trim();

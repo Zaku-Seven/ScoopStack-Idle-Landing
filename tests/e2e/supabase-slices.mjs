@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * E2E: Phase 0–3 against a real Supabase (local or remote).
+ * E2E: Phase 0–4 against a real Supabase (local or remote).
  * Requires js/config.js (or SUPABASE_URL + SUPABASE_ANON_KEY env).
  */
 import { createClient } from '@supabase/supabase-js';
@@ -77,7 +77,7 @@ async function main() {
     console.log(`✓ ${name}`);
   };
 
-  console.log('=== Scoop Stack Supabase E2E (Phase 0–3) ===\n');
+  console.log('=== Scoop Stack Supabase E2E (Phase 0–4) ===\n');
   const cfg = loadConfig();
   console.log('Target:', cfg.url);
 
@@ -228,6 +228,78 @@ async function main() {
     assert(bobPull.user_id !== alice.user.id, 'bob must not see alice save');
   }
   pass('Phase 3: saves are per-user isolated');
+
+  // Slice 4a — seasons
+  const { data: season, error: seasonErr } = await bob.sb.rpc('get_active_season');
+  assert(!seasonErr, seasonErr?.message);
+  assert(season && season.id, 'active Scoop Cup season exists');
+  assert(season.name === 'Scoop Cup', `season name ${season.name}`);
+
+  // Credit season cones via sync_score weekly delta
+  await bob.sb.rpc('sync_score', { p_cones: 1200, p_stars: 5, p_weekly_delta: 300 });
+  await alice.sb.rpc('sync_score', { p_cones: 500, p_stars: 2, p_weekly_delta: 100 });
+  await cara.sb.rpc('sync_score', { p_cones: 800, p_stars: 1, p_weekly_delta: 200 });
+
+  const { data: seasonBoard, error: sbErr } = await bob.sb.rpc('get_season_leaderboard', {
+    p_limit: 100,
+    p_season_id: null,
+  });
+  assert(!sbErr, sbErr?.message);
+  const seasonByName = Object.fromEntries((seasonBoard || []).map((r) => [r.parlor_name, r]));
+  assert(seasonByName['Bob Scoops'], 'Bob on season board');
+  assert(Number(seasonByName['Bob Scoops'].cones) >= 300, 'Bob season cones credited');
+  assert(
+    seasonByName['Bob Scoops'].rank < seasonByName['Cara Cone'].rank,
+    'Bob season-ranks above Cara'
+  );
+  pass('Phase 4a: active season + season leaderboard');
+
+  // Slice 4b — clans
+  const { data: clan, error: clanErr } = await bob.sb.rpc('create_clan', {
+    p_name: 'Minty Mafia',
+    p_tag: 'MINT',
+  });
+  assert(!clanErr, `create_clan: ${clanErr?.message}`);
+  assert(clan && clan.invite_code, 'clan has invite code');
+  assert(clan.my_role === 'owner', 'creator is owner');
+  assert(clan.member_count === 1, 'one member');
+
+  const { data: joined, error: joinErr } = await alice.sb.rpc('join_clan', {
+    p_invite_code: clan.invite_code,
+  });
+  assert(!joinErr, `join_clan: ${joinErr?.message}`);
+  assert(joined && joined.member_count === 2, 'two members after join');
+  assert(joined.my_role === 'member', 'alice is member');
+  pass('Phase 4b: create + join clan');
+
+  // Double join blocked
+  const { error: doubleJoin } = await cara.sb.rpc('create_clan', {
+    p_name: 'Other Clan',
+    p_tag: 'OTH',
+  });
+  assert(!doubleJoin, doubleJoin?.message);
+  const { error: bobSecondClan } = await bob.sb.rpc('join_clan', {
+    p_invite_code: (await cara.sb.rpc('get_my_clan')).data.invite_code,
+  });
+  assert(bobSecondClan, 'bob cannot join second clan');
+  pass('Phase 4b: one-clan-per-player enforced');
+
+  // Slice 4c — clan board
+  const { data: clanBoard, error: cbErr } = await bob.sb.rpc('get_clan_leaderboard', {
+    p_limit: 100,
+  });
+  assert(!cbErr, cbErr?.message);
+  assert(clanBoard.length === 2, `clan board size ${clanBoard.length}`);
+  assert(clanBoard.some((r) => r.parlor_name === 'Bob Scoops'), 'bob on clan board');
+  assert(clanBoard.some((r) => r.parlor_name === 'Alice Creamery'), 'alice on clan board');
+  assert(!clanBoard.some((r) => r.parlor_name === 'Cara Cone'), 'cara not on bob clan board');
+  pass('Phase 4c: clan season board');
+
+  const { error: leaveErr } = await alice.sb.rpc('leave_clan');
+  assert(!leaveErr, leaveErr?.message);
+  const { data: afterLeave } = await alice.sb.rpc('get_my_clan');
+  assert(!afterLeave, 'alice left clan');
+  pass('Phase 4b: leave clan');
 
   console.log('\nAll e2e checks passed.');
   console.log(JSON.stringify({ passed: results.length, results }, null, 2));

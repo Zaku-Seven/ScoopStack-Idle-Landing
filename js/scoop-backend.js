@@ -1,5 +1,5 @@
 /**
- * Scoop Stack — Supabase backend client (Phase 0–3)
+ * Scoop Stack — Supabase backend client (Phase 0–4)
  * Depends on: window.supabase (CDN), window.SCOOP_SUPABASE config
  */
 (function (global) {
@@ -170,6 +170,77 @@
     return data || [];
   }
 
+  async function getActiveSeason() {
+    const sb = getClient();
+    if (!sb) return null;
+    await ensureSession();
+    const { data, error } = await sb.rpc('get_active_season');
+    if (error) throw error;
+    if (!data || !data.id) return null;
+    return data;
+  }
+
+  async function fetchSeasonLeaderboard(limit) {
+    const sb = getClient();
+    if (!sb) return [];
+    await ensureSession();
+    const { data, error } = await sb.rpc('get_season_leaderboard', {
+      p_limit: limit || 100,
+      p_season_id: null,
+    });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function fetchClanLeaderboard(limit) {
+    const sb = getClient();
+    if (!sb) return [];
+    await ensureSession();
+    const { data, error } = await sb.rpc('get_clan_leaderboard', {
+      p_limit: limit || 100,
+    });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function getMyClan() {
+    const sb = getClient();
+    if (!sb) return null;
+    await ensureSession();
+    const { data, error } = await sb.rpc('get_my_clan');
+    if (error) throw error;
+    return data || null;
+  }
+
+  async function createClan(name, tag) {
+    const sb = getClient();
+    await ensureSession();
+    const { data, error } = await sb.rpc('create_clan', {
+      p_name: String(name || '').trim(),
+      p_tag: tag ? String(tag).trim().toUpperCase() : null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function joinClan(code) {
+    const sb = getClient();
+    await ensureSession();
+    const { data, error } = await sb.rpc('join_clan', {
+      p_invite_code: String(code || '').trim().toUpperCase(),
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function leaveClan() {
+    const sb = getClient();
+    await ensureSession();
+    const { data, error } = await sb.rpc('leave_clan');
+    if (error) throw error;
+    return data;
+  }
+
   async function sendFriendRequest(friendCode) {
     const sb = getClient();
     await ensureSession();
@@ -295,6 +366,13 @@
     queueScoreSync,
     fetchLeaderboard,
     fetchFriendsLeaderboard,
+    getActiveSeason,
+    fetchSeasonLeaderboard,
+    fetchClanLeaderboard,
+    getMyClan,
+    createClan,
+    joinClan,
+    leaveClan,
     sendFriendRequest,
     respondFriendRequest,
     listFriends,

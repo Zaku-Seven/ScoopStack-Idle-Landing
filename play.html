@@ -345,38 +345,39 @@ button:disabled { cursor:default; }
 .lb-head.mode-friends { background:linear-gradient(135deg,#F0E3FA,#FFF7EC); }
 .lb-head.mode-friends .lb-title { color:#6B3D8F; }
 .lb-head.mode-friends .lb-metric { color:#6B3D8F; background:#F7EFFC; }
-/* Clan team race — intentionally different from Global list */
+/* Clan team race - intentionally different from Global list */
 .clan-race { display:none; text-align:left; }
 .clan-race.show { display:block; }
 .clan-race-banner {
   border-radius:16px; padding:14px 14px 12px; margin:0 0 12px;
-  background:linear-gradient(145deg,#1F7A5A 0%,#3DDC97 55%,#A8E6CF 100%);
-  color:#fff; box-shadow:0 4px 0 #17634A;
+  background:linear-gradient(145deg,#0B6B4A 0%,#12B87A 40%,#3DDC97 78%,#7EF0B8 100%);
+  color:#fff; box-shadow:0 5px 0 #085538, 0 10px 24px rgba(12,140,90,0.35);
 }
 .clan-race-banner .cr-kicker {
   font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;
-  opacity:0.85; margin:0 0 4px;
+  color:#D8FFE9; margin:0 0 4px;
 }
-.clan-race-banner .cr-title { font-size:20px; font-weight:800; line-height:1.15; margin:0 0 6px; }
-.clan-race-banner .cr-sub { font-size:12px; font-weight:700; opacity:0.9; margin:0 0 10px; }
+.clan-race-banner .cr-title { font-size:20px; font-weight:800; line-height:1.15; margin:0 0 6px; color:#fff; text-shadow:0 1px 0 rgba(0,60,40,0.35); }
+.clan-race-banner .cr-sub { font-size:12px; font-weight:700; color:#E9FFF4; margin:0 0 10px; }
 .clan-race-tot {
   display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
-  background:rgba(255,255,255,0.18); border-radius:12px; padding:8px 10px;
+  background:rgba(255,255,255,0.22); border:1.5px solid rgba(255,255,255,0.35);
+  border-radius:12px; padding:8px 10px;
 }
-.clan-race-tot .cr-label { font-size:11px; font-weight:800; opacity:0.9; }
-.clan-race-tot .cr-num { font-size:22px; font-weight:800; line-height:1; }
-.clan-race-tot .cr-hint { font-size:10px; font-weight:700; opacity:0.85; text-align:right; }
+.clan-race-tot .cr-label { font-size:11px; font-weight:800; color:#E9FFF4; }
+.clan-race-tot .cr-num { font-size:24px; font-weight:800; line-height:1; color:#fff; }
+.clan-race-tot .cr-hint { font-size:10px; font-weight:700; color:#D8FFE9; text-align:right; }
 .cr-row {
   display:grid; grid-template-columns:36px 1fr auto; gap:8px 10px; align-items:center;
-  background:#E7FBF2; border-radius:14px; padding:10px 11px; margin-bottom:8px;
-  box-shadow:0 2px 0 #B7E8D4;
+  background:#C5F6DE; border-radius:14px; padding:10px 11px; margin-bottom:8px;
+  box-shadow:0 2px 0 #6FD4A8; border:1.5px solid #8FE0BC;
 }
-.cr-row.me { background:#fff; box-shadow:0 0 0 2.5px var(--mint-deep), 0 2px 0 #B7E8D4; }
-.cr-row.top1 { background:linear-gradient(135deg,#FFE9A8,#FFF7EC); box-shadow:0 2px 0 var(--gold-deep); }
+.cr-row.me { background:#fff; box-shadow:0 0 0 2.5px #12B87A, 0 2px 0 #6FD4A8; border-color:#12B87A; }
+.cr-row.top1 { background:linear-gradient(135deg,#FFE9A8,#FFF7EC); box-shadow:0 2px 0 var(--gold-deep); border-color:#F0D080; }
 .cr-row.top1.me { box-shadow:0 0 0 2.5px var(--gold-deep), 0 2px 0 #C9A24A; }
 .cr-av {
   width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-  font-weight:800; font-size:14px; color:#fff; background:var(--mint-deep);
+  font-weight:800; font-size:14px; color:#fff; background:#0F9B68;
 }
 .cr-row.top1 .cr-av { background:var(--gold-deep); color:#fff; }
 .cr-row.me .cr-av { background:var(--pink-deep); }
@@ -386,16 +387,16 @@ button:disabled { cursor:default; }
 .cr-badge {
   display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px;
   font-size:9px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;
-  background:var(--mint); color:var(--mint-text); vertical-align:middle;
+  background:#7EF0B8; color:#0B6B4A; vertical-align:middle;
 }
 .cr-badge.owner { background:var(--gold); color:var(--gold-deep); }
-.cr-score { text-align:right; font-weight:800; font-size:15px; color:var(--mint-text); }
+.cr-score { text-align:right; font-weight:800; font-size:15px; color:#0B6B4A; }
 .cr-row.top1 .cr-score { color:var(--gold-deep); }
 .cr-score small { display:block; font-size:9px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
 .cr-bar {
-  grid-column:1 / -1; height:8px; border-radius:999px; background:rgba(31,122,90,0.12); overflow:hidden;
+  grid-column:1 / -1; height:10px; border-radius:999px; background:rgba(11,107,74,0.15); overflow:hidden;
 }
-.cr-bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--mint-deep),var(--mint)); width:0%; transition:width .35s ease; }
+.cr-bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#0B6B4A,#12B87A,#3DDC97); width:0%; transition:width .35s ease; }
 .cr-row.top1 .cr-bar > i { background:linear-gradient(90deg,var(--gold-deep),var(--gold)); }
 .cr-empty { text-align:left; font-size:13px; font-weight:700; color:var(--ink-soft); padding:8px 2px; }
 .lb-back {
@@ -1034,7 +1035,7 @@ button:disabled { cursor:default; }
     </div>
     <div class="section-head" style="margin-top:14px;">Your parlor</div>
     <div class="stats-grid" id="stats-grid"></div>
-    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">——</b></p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">..</b></p>
     <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;" id="cloud-save-status">Cloud save: checking…</p>
     <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Progress saves on this device. Use cloud backup to move parlors between browsers.</p>
     <div style="margin-top:8px;">
@@ -1046,7 +1047,7 @@ button:disabled { cursor:default; }
       <button class="modal-btn secondary" id="btn-rename">Rename parlor</button>
       <button class="txt-btn" id="btn-reset" style="color:var(--pink-deep);">Reset all progress</button>
     </div>
-    <p class="tiny-note">Scoop Stack v1.0 (build 2026.06.25-n) — a cozy idle game prototype. Progress saves automatically to this device.</p>
+    <p class="tiny-note">Scoop Stack v1.0 (build 2026.06.25-n) - a cozy idle game prototype. Progress saves automatically to this device.</p>
     <button class="modal-btn" id="settings-close" style="margin-top:6px;">Done</button>
   </div>
 </div>
@@ -1116,7 +1117,7 @@ button:disabled { cursor:default; }
       <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then open <b>Friends board</b> to race them (separate from Global).</p>
       <div class="ob-field" style="margin-bottom:8px">
         <label>Your friend code</label>
-        <div class="friend-code-pill" id="my-friend-code">——</div>
+        <div class="friend-code-pill" id="my-friend-code">..</div>
       </div>
       <div class="ob-field">
         <label for="friend-code-input">Add by friend code</label>
@@ -1137,7 +1138,7 @@ button:disabled { cursor:default; }
           <input id="clan-create-name" type="text" maxlength="18" placeholder="e.g. Minty Mafia" autocomplete="off" />
         </div>
         <div class="ob-field">
-          <label for="clan-create-tag">Tag <span style="font-weight:600;color:var(--ink-soft)">(optional, 2–5 letters)</span></label>
+          <label for="clan-create-tag">Tag <span style="font-weight:600;color:var(--ink-soft)">(optional, 2-5 letters)</span></label>
           <input id="clan-create-tag" type="text" maxlength="5" placeholder="e.g. MINT" autocomplete="off" style="text-transform:uppercase" />
         </div>
         <button class="modal-btn pink" id="clan-create">Create a clan</button>
@@ -1153,15 +1154,15 @@ button:disabled { cursor:default; }
         <div id="clan-home-main">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
             <div>
-              <div style="font-weight:800;font-size:18px;color:var(--pink-text)" id="clan-home-name">—</div>
-              <div class="tiny-note" style="margin:2px 0 0" id="clan-home-meta">—</div>
+              <div style="font-weight:800;font-size:18px;color:var(--pink-text)" id="clan-home-name">..</div>
+              <div class="tiny-note" style="margin:2px 0 0" id="clan-home-meta">..</div>
             </div>
-            <div class="friend-code-pill" id="clan-home-code">——</div>
+            <div class="friend-code-pill" id="clan-home-code">..</div>
           </div>
           <div class="stats-grid" id="clan-home-stats" style="margin:10px 0"></div>
           <div class="section-head">Members</div>
           <div id="clan-members" class="lb-list"></div>
-          <button class="modal-btn pink" id="clan-open-board" style="background:var(--mint-deep);box-shadow:0 4px 0 #17634A">Team race</button>
+          <button class="modal-btn pink" id="clan-open-board" style="background:#0F9B68;box-shadow:0 4px 0 #085538">Team race</button>
           <button class="modal-btn secondary" id="clan-copy-code">Copy invite code</button>
           <button class="txt-btn" id="clan-leave" style="color:var(--pink-deep)">Leave clan</button>
         </div>
@@ -1559,7 +1560,7 @@ function renderSeason() {
 }
 
 let SOCIAL_TAB = 'board'; // 'board' | 'friends' | 'season' | 'clan'
-let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' — ranking shown in board pane
+let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' - ranking shown in board pane
 let RANKINGS_OVERLAY = false; // true when Friends tab is showing a ranking list
 let CLAN_RACE_OPEN = false; // team race lives inside Clan pane (not Global chrome)
 let CACHED_CLAN = null;
@@ -1620,7 +1621,7 @@ function lbModeMeta(mode) {
     unit: 'cones',
     rankLabel: (rank, n) => rank > 0
       ? `Your parlor is <b>#${rank}</b> worldwide`
-      : (n ? `Showing top <b>${n}</b> parlors` : 'No scores yet — sell some cones!'),
+      : (n ? `Showing top <b>${n}</b> parlors` : 'No scores yet - sell some cones!'),
   };
 }
 
@@ -1720,7 +1721,7 @@ function paintClanRace(rows, clan) {
   const sub = $('cr-sub');
   if (sub) {
     sub.textContent = total > 0
-      ? 'Contribution race for ' + seasonName + ' — bars show share of the clan total.'
+      ? 'Contribution race for ' + seasonName + ' - bars show share of the clan total.'
       : 'No cup scoops yet. Stack cones and your crew’s bars will fill.';
   }
   const hint = $('cr-hint');
@@ -1819,13 +1820,13 @@ async function renderBoardRankings() {
       rows = await backend.fetchSeasonLeaderboard(100);
       if (!season) {
         status = 'No Scoop Cup right now';
-        note = 'Keep scooping — the next cup will open soon.';
+        note = 'Keep scooping - the next cup will open soon.';
         rows = [];
       } else {
         const leftMs = Math.max(0, new Date(season.ends_at).getTime() - Date.now());
         status = 'Live cup · ' + fmtTime(leftMs / 1000) + ' left';
-        note = 'Season cones only — resets each Scoop Cup (not lifetime Global).';
-        if (!rows.length) status = season.name + ' — be the first on the cup board!';
+        note = 'Season cones only - resets each Scoop Cup (not lifetime Global).';
+        if (!rows.length) status = season.name + ' - be the first on the cup board!';
       }
     } else if (LB_MODE === 'friends') {
       rows = await backend.fetchFriendsLeaderboard(100);
@@ -1834,13 +1835,13 @@ async function renderBoardRankings() {
       if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
     } else {
       rows = await backend.fetchLeaderboard(100, 'lifetime');
-      status = rows.length ? 'Live worldwide top 100' : 'Live board empty — you\'re early!';
-      note = 'Global lifetime cones — different from Clan (team race) and Season (cup) boards.';
+      status = rows.length ? 'Live worldwide top 100' : 'Live board empty - you\'re early!';
+      note = 'Global lifetime cones - different from Clan (team race) and Season (cup) boards.';
     }
     paintLeaderboard(mapLbRows(rows), status, note);
   } catch (e) {
     console.warn('[leaderboard]', e);
-    paintLeaderboard(lbBoardLocal(), 'Could not reach live board — showing local rivals', 'Check your connection / Supabase config.');
+    paintLeaderboard(lbBoardLocal(), 'Could not reach live board - showing local rivals', 'Check your connection / Supabase config.');
   }
 }
 
@@ -1900,7 +1901,7 @@ async function renderClan() {
     $('clan-home-meta').textContent =
       clan.member_count + ' / ' + clan.max_members + ' members · you: ' +
       (clan.my_role === 'owner' ? 'Owner' : 'Member');
-    $('clan-home-code').textContent = clan.invite_code || '——';
+    $('clan-home-code').textContent = clan.invite_code || '..';
     $('clan-home-stats').innerHTML = [
       ['Your season', fmt(clan.my_season_cones || 0)],
       ['Clan season', fmt(clan.clan_season_cones || 0)],
@@ -1986,7 +1987,7 @@ async function claimPendingSeasonReward() {
 }
 
 function refreshFriendCodeUI() {
-  const code = (window.ScoopBackend && ScoopBackend.state.profile && ScoopBackend.state.profile.friend_code) || '——';
+  const code = (window.ScoopBackend && ScoopBackend.state.profile && ScoopBackend.state.profile.friend_code) || '..';
   const a = $('my-friend-code'); if (a) a.textContent = code;
   const b = $('settings-friend-code'); if (b) b.textContent = code;
 }
@@ -1997,7 +1998,7 @@ async function renderFriends() {
   if (!list) return;
   const backend = window.ScoopBackend;
   if (!backend || !backend.isConfigured()) {
-    list.innerHTML = '<p class="tiny-note">Supabase is not configured — friends need a live backend.</p>';
+    list.innerHTML = '<p class="tiny-note">Supabase is not configured - friends need a live backend.</p>';
     return;
   }
   list.innerHTML = '<p class="tiny-note">Loading…</p>';
@@ -2064,7 +2065,7 @@ function bumpCloudScore(force) {
 }
 
 function cloudSavePayload() {
-  // Snapshot current G; strip nothing essential — same shape as localStorage
+  // Snapshot current G; strip nothing essential - same shape as localStorage
   const blob = JSON.parse(JSON.stringify(G));
   return {
     blob,
@@ -2115,12 +2116,12 @@ async function refreshCloudSaveStatus() {
   try {
     const row = await backend.pullSave();
     if (!row) {
-      el.textContent = 'Cloud save: none yet — tap Backup to cloud';
+      el.textContent = 'Cloud save: none yet - tap Backup to cloud';
       return;
     }
     const when = new Date(row.updated_at || row.last_seen);
     el.textContent = 'Cloud save: ' + when.toLocaleString() + ' · parlor "' +
-      ((row.save_blob && row.save_blob.parlor) || '—') + '"';
+      ((row.save_blob && row.save_blob.parlor) || '..') + '"';
   } catch (e) {
     el.textContent = 'Cloud save: unavailable';
   }
@@ -2355,8 +2356,8 @@ function tourSteps() {
     { el: () => _tab('shop'), before: () => switchTab('shop'), text: 'Spend coins in the <b>Shop</b> on upgrades. Buy the <b>Auto-scooper</b> first so cones sell themselves, even while you’re away.', cta: 'Next' },
     { el: () => _chip('s-cps'), text: 'Once you’ve automated, this shows the <b>coins you earn every second</b>.', cta: 'Next' },
     { el: () => _tab('flavors'), before: () => switchTab('flavors'), text: 'Unlock tastier <b>flavors</b> as you earn. Rarer ones sell for much more.', cta: 'Next' },
-    { el: () => $('btn-daily'), text: 'Tap the <b>gift</b> 🎁 each day for a <b>Daily treat</b> — free coins, boosts, even Stars. Keep your streak going for bigger rewards!', cta: 'Next' },
-    { el: () => _tab('goals'), before: () => switchTab('goals'), text: 'The <b>Goals</b> tab holds achievements and daily quests. Tap <b>Claim</b> on each one you finish — they pay out and permanently boost your income.', cta: 'Next' },
+    { el: () => $('btn-daily'), text: 'Tap the <b>gift</b> 🎁 each day for a <b>Daily treat</b> - free coins, boosts, even Stars. Keep your streak going for bigger rewards!', cta: 'Next' },
+    { el: () => _tab('goals'), before: () => switchTab('goals'), text: 'The <b>Goals</b> tab holds achievements and daily quests. Tap <b>Claim</b> on each one you finish - they pay out and permanently boost your income.', cta: 'Next' },
     { el: () => $('venue'), before: () => switchTab('shop'), text: 'When you’re rich enough, tap here to <b>travel</b> to brand-new worlds with bigger payouts.', cta: 'Next' },
     { el: () => _tab('prestige'), before: () => switchTab('prestige'), text: 'Much later, <b>Franchise</b> lets you reset for permanent <b>Star</b> bonuses that speed up every new run.', cta: 'Next' },
     { center: true, before: () => switchTab('shop'), text: 'That’s the whole loop: <b>tap → sell → upgrade → travel</b>. Have fun! 🍨', cta: 'Start playing' },
@@ -2547,8 +2548,8 @@ function scoopBaseValue() {
 }
 function richTipsMult() { return 1 + 0.08 * G.perks.richtips; } // (folded into productionMult; kept for any external ref)
 // Production upgrades (cart, viral, franchise kit, freezer) and the rich-tips perk
-// all feed ONE additive bucket. Combining them additively — rather than multiplying
-// each as its own factor — is what keeps the economy from hyper-inflating: with N
+// all feed ONE additive bucket. Combining them additively - rather than multiplying
+// each as its own factor - is what keeps the economy from hyper-inflating: with N
 // production upgrades the bucket grows linearly, so per-level exponential COST stays
 // ahead of reward instead of N multipliers compounding together.
 function productionMult() {
@@ -2586,7 +2587,7 @@ function placeIntervalMs() {
 }
 function maxCombo() { return 10 + G.upg.combo * 2; }
 function comboValueMult(c) {
-  // Small in-the-moment bonus on the tapped cone (kept modest on purpose — the
+  // Small in-the-moment bonus on the tapped cone (kept modest on purpose - the
   // meaningful reward is now the Combo Rush that fires when the combo ends).
   const per = 1 + G.upg.combo * 0.10;
   return 1 + (c - 1) * 0.06 * per;
@@ -2596,7 +2597,7 @@ function comboValueMult(c) {
    The per-cone combo bonus alone is meaningless once auto-scoopers dominate
    income. So when a combo ENDS, a high combo banks a short "Combo Rush": a
    temporary multiplier on ALL income (passive included), via the boost system.
-   This is what makes tapping pay off at every stage — you see "3× income · 8s"
+   This is what makes tapping pay off at every stage - you see "3× income · 8s"
    tick down and your whole coin rate jumps. "Showmanship" strengthens it. */
 function comboRushFor(peak) {
   // returns { mult, secs } for a combo that peaked at `peak`, or null if too small
@@ -2629,7 +2630,7 @@ function endCombo() {
 function handRate() {
   // scoops/sec from auto-scoopers. `hand` is the linear throughput lever.
   // `speed` gives a DIMINISHING multiplier that approaches a soft ceiling (~+150%,
-  // i.e. ~2.5x max) instead of +8%/level forever — otherwise hand×speed compounds
+  // i.e. ~2.5x max) instead of +8%/level forever - otherwise hand×speed compounds
   // into runaway income. At speed 12 this is ~2.0x (matches the old curve there),
   // but it flattens hard above that so the two upgrades can't accelerate each other.
   const speedMult = 1 + 1.5 * (1 - Math.pow(0.91, G.upg.speed));
@@ -3256,7 +3257,7 @@ function isVisuallyBusy() {
     const b = R.stack[i].bornAt;
     if (b && now - b < 280) return true;
   }
-  // auto-scooper mid-drop cadence — stay smooth while scoops fly in
+  // auto-scooper mid-drop cadence - stay smooth while scoops fly in
   if (handRate() > 0 && R.falling) return true;
   return false;
 }
@@ -3265,7 +3266,7 @@ function motionFrozen() {
   return REDUCE_MOTION || !!(G && G.opts && G.opts.batterySaver);
 }
 
-/** Backdrop / wobble clock — frozen or stepped when idle to cut GPU work. */
+/** Backdrop / wobble clock - frozen or stepped when idle to cut GPU work. */
 function animTimeSec() {
   if (motionFrozen()) return 0;
   const ms = performance.now();
@@ -3961,7 +3962,7 @@ function simulate(dt) {
   if (hr > 6) {
     R.handAccum += (hr - 6) * (dt / 1000);
     let guard = 0;
-    // Cap work per frame — was 5000 and could melt phones at high rates
+    // Cap work per frame - was 5000 and could melt phones at high rates
     const maxSteps = Math.min(120, 24 + Math.ceil(dt / 4));
     while (R.handAccum >= 1 && guard < maxSteps) {
       R.handAccum -= 1;
@@ -3992,7 +3993,7 @@ function simulate(dt) {
 function frameBudgetMs() {
   const saver = G.opts.batterySaver;
   if (isVisuallyBusy()) return saver ? 33 : 0; // ~30fps or uncapped
-  return saver ? 120 : 80;                     // ~8–12fps when settled
+  return saver ? 120 : 80;                     // ~8-12fps when settled
 }
 
 function tick(now) {
@@ -4962,7 +4963,7 @@ function wire() {
 
   // settings
   $('btn-settings').addEventListener('click', () => { renderStats(); openModal('modal-settings'); });
-  // Social hub (Board / Friends / Season / Clan) — single top icon for mobile space
+  // Social hub (Board / Friends / Season / Clan) - single top icon for mobile space
   $('btn-social').addEventListener('click', () => {
     SOCIAL_TAB = 'board';
     LB_MODE = 'global';
@@ -5024,7 +5025,7 @@ function wire() {
   });
   $('clan-copy-code').addEventListener('click', () => {
     const code = ($('clan-home-code') && $('clan-home-code').textContent || '').trim();
-    if (!code || code === '——') return;
+    if (!code || code === '..') return;
     try { navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {}
     toast('Invite code copied', 'mint');
   });

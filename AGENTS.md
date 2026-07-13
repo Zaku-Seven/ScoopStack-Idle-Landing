@@ -52,6 +52,12 @@ npm run test:e2e       # real API e2e through Phase 4
 If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and
 Friends/Clan explain that a backend is required.
 
+### Shop ad-wall
+
+Every **6th** shop upgrade level is free after a rewarded ad (`G.stats.shopLevelsBought`).
+Paid bulk buys stop just before the free slot so it is never skipped. `watchRewardedAd()` is a
+simulated placeholder — swap for a real ad SDK later.
+
 ### Gotchas
 
 - `play.html` references `manifest.webmanifest` and `icons/apple-touch-icon.png`, which do

@@ -317,15 +317,61 @@ button:disabled { cursor:default; }
   box-shadow:0 2px 0 var(--cream-2); cursor:pointer;
 }
 .lb-tab.on { background:var(--pink); color:#fff; box-shadow:0 2px 0 var(--pink-deep); }
+.lb-tab.on.season { background:var(--gold); color:var(--gold-deep); box-shadow:0 2px 0 var(--gold-deep); }
+.lb-tab.on.clan { background:var(--mint); color:var(--mint-text); box-shadow:0 2px 0 var(--mint-deep); }
+.lb-tab.on.friends { background:#E8D5F5; color:#6B3D8F; box-shadow:0 2px 0 #C9A6E0; }
+.lb-head {
+  text-align:left; border-radius:14px; padding:10px 12px; margin:0 0 10px;
+  background:var(--cream); box-shadow:0 2px 0 var(--cream-2);
+}
+.lb-head .lb-kicker {
+  font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--ink-soft); margin:0 0 2px;
+}
+.lb-head .lb-title { font-size:17px; font-weight:800; color:var(--pink-text); line-height:1.2; margin:0; }
+.lb-head .lb-metric {
+  display:inline-block; margin-top:7px; padding:3px 9px; border-radius:999px;
+  font-size:11px; font-weight:800; background:#fff; color:var(--ink-soft);
+}
+.lb-head.mode-global { background:linear-gradient(135deg,#FFE8EE,#FFF7EC); }
+.lb-head.mode-global .lb-title { color:var(--pink-text); }
+.lb-head.mode-global .lb-metric { color:var(--pink-deep); background:#fff; }
+.lb-head.mode-season { background:linear-gradient(135deg,#FFE9A8,#FFF7EC); }
+.lb-head.mode-season .lb-title { color:var(--gold-deep); }
+.lb-head.mode-season .lb-metric { color:#8A5A10; background:#FFF6D8; }
+.lb-head.mode-clan { background:linear-gradient(135deg,#CFF3E4,#FFF7EC); }
+.lb-head.mode-clan .lb-title { color:var(--mint-text); }
+.lb-head.mode-clan .lb-metric { color:var(--mint-text); background:#E7FBF2; }
+.lb-head.mode-friends { background:linear-gradient(135deg,#F0E3FA,#FFF7EC); }
+.lb-head.mode-friends .lb-title { color:#6B3D8F; }
+.lb-head.mode-friends .lb-metric { color:#6B3D8F; background:#F7EFFC; }
+.lb-back {
+  display:none; border:none; background:transparent; font-family:inherit; font-weight:800;
+  font-size:12px; color:var(--ink-soft); padding:0; margin:0 0 8px; cursor:pointer; text-align:left;
+}
+.lb-back.show { display:inline-block; }
 .lb-list { margin:6px 0 10px; max-height:46vh; overflow-y:auto; }
+.lb-list.mode-clan .lb-row { border-left:3px solid var(--mint-deep); }
+.lb-list.mode-season .lb-row { border-left:3px solid var(--gold-deep); }
+.lb-list.mode-friends .lb-row { border-left:3px solid #C9A6E0; }
+.lb-list.mode-global .lb-row { border-left:3px solid var(--pink-deep); }
 .lb-row { display:flex; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); }
 .lb-row.me { background:var(--mint); box-shadow:0 2px 0 var(--mint-deep); }
 .lb-pos { flex:0 0 auto; font-weight:800; color:var(--ink-soft); width:36px; text-align:left; }
 .lb-row.me .lb-pos { color:var(--mint-text); }
 .lb-name { flex:1 1 auto; font-weight:800; font-size:13px; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lb-val { flex:0 0 auto; font-weight:800; color:var(--gold-deep); }
+.lb-val { flex:0 0 auto; font-weight:800; color:var(--gold-deep); text-align:right; }
+.lb-val small { display:block; font-size:9px; font-weight:700; color:var(--ink-soft); letter-spacing:0.04em; text-transform:uppercase; }
 .lb-row.me .lb-val { color:var(--mint-text); }
+.lb-row.me .lb-val small { color:var(--mint-text); opacity:0.75; }
 .lb-status { font-size:11.5px; font-weight:700; color:var(--ink-soft); margin:0 2px 6px; text-align:left; }
+.lb-cols {
+  display:flex; align-items:center; gap:10px; padding:0 11px 4px; font-size:10px; font-weight:800;
+  letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left;
+}
+.lb-cols .c-pos { width:36px; }
+.lb-cols .c-name { flex:1; }
+.lb-cols .c-val { flex:0 0 auto; }
 .friend-row { display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); text-align:left; }
 .friend-row .fr-mid { flex:1; min-width:0; }
 .friend-row .fr-name { font-weight:800; font-size:13px; }
@@ -986,24 +1032,35 @@ button:disabled { cursor:default; }
     <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
     <h2>Social</h2>
     <div class="lb-tabs" role="tablist">
-      <button type="button" class="lb-tab on" data-social="board" id="social-tab-board">Board</button>
-      <button type="button" class="lb-tab" data-social="friends" id="social-tab-friends">Friends</button>
-      <button type="button" class="lb-tab" data-social="season" id="social-tab-season">Season</button>
-      <button type="button" class="lb-tab" data-social="clan" id="social-tab-clan">Clan</button>
+      <button type="button" class="lb-tab on" data-social="board" id="social-tab-board">Global</button>
+      <button type="button" class="lb-tab friends" data-social="friends" id="social-tab-friends">Friends</button>
+      <button type="button" class="lb-tab season" data-social="season" id="social-tab-season">Season</button>
+      <button type="button" class="lb-tab clan" data-social="clan" id="social-tab-clan">Clan</button>
     </div>
 
-    <!-- Board / Season rankings -->
+    <!-- Rankings (Global / Season / Clan board / Friends board) -->
     <div id="social-pane-board">
+      <button type="button" class="lb-back" id="lb-back">← Back</button>
+      <div class="lb-head mode-global" id="lb-head">
+        <div class="lb-kicker" id="lb-kicker">Global</div>
+        <div class="lb-title" id="lb-title">Lifetime board</div>
+        <span class="lb-metric" id="lb-metric">Lifetime cones</span>
+      </div>
       <p class="lb-status" id="lb-status"></p>
       <p id="lb-rank"></p>
-      <div id="lb-list" class="lb-list"></div>
+      <div class="lb-cols" id="lb-cols">
+        <span class="c-pos">#</span>
+        <span class="c-name">Parlor</span>
+        <span class="c-val" id="lb-col-val">Cones</span>
+      </div>
+      <div id="lb-list" class="lb-list mode-global"></div>
       <p class="tiny-note" id="lb-note">Live top 100 by cones served. Falls back to local rivals if you're offline.</p>
       <button class="modal-btn pink" id="lb-share">Share my parlor</button>
     </div>
 
     <!-- Friends manage -->
     <div id="social-pane-friends" style="display:none;text-align:left">
-      <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then race them on the Board → Friends rankings (Season tab for cups).</p>
+      <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then open <b>Friends board</b> to race them (separate from Global).</p>
       <div class="ob-field" style="margin-bottom:8px">
         <label>Your friend code</label>
         <div class="friend-code-pill" id="my-friend-code">——</div>
@@ -1429,8 +1486,89 @@ function renderSeason() {
 
 let SOCIAL_TAB = 'board'; // 'board' | 'friends' | 'season' | 'clan'
 let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' — ranking shown in board pane
+let RANKINGS_OVERLAY = false; // true when Friends/Clan tab is showing a ranking list
 let CACHED_CLAN = null;
 let CACHED_SEASON = null;
+
+function lbModeMeta(mode) {
+  const m = mode || LB_MODE || 'global';
+  if (m === 'season') {
+    const name = (CACHED_SEASON && CACHED_SEASON.name) || 'Scoop Cup';
+    return {
+      mode: 'season',
+      kicker: 'Season cup',
+      title: name,
+      metric: 'Season cones only',
+      col: 'Cup scoops',
+      unit: 'cup',
+      rankLabel: (rank, n) => rank > 0
+        ? `Your parlor is <b>#${rank}</b> in this Scoop Cup`
+        : (n ? `Top <b>${n}</b> cup parlors` : 'No cup scores yet'),
+    };
+  }
+  if (m === 'clan') {
+    const clan = CACHED_CLAN;
+    const title = clan
+      ? ((clan.tag ? clan.name + ' [' + clan.tag + ']' : clan.name) + ' board')
+      : 'Clan board';
+    return {
+      mode: 'clan',
+      kicker: 'Clan race',
+      title,
+      metric: 'Team Scoop Cup scoops',
+      col: 'Clan scoops',
+      unit: 'clan',
+      rankLabel: (rank, n) => rank > 0
+        ? `You’re <b>#${rank}</b> in your clan`
+        : (n ? `<b>${n}</b> clan mates ranked` : 'No clan scoops yet'),
+    };
+  }
+  if (m === 'friends') {
+    return {
+      mode: 'friends',
+      kicker: 'Friends',
+      title: 'Friends board',
+      metric: 'Lifetime cones · friends only',
+      col: 'Cones',
+      unit: 'cones',
+      rankLabel: (rank, n) => rank > 0
+        ? `You’re <b>#${rank}</b> among friends`
+        : (n ? `<b>${n}</b> friends ranked` : 'Add friends to race'),
+    };
+  }
+  return {
+    mode: 'global',
+    kicker: 'Global',
+    title: 'Lifetime board',
+    metric: 'All-time cones · top 100',
+    col: 'Lifetime',
+    unit: 'cones',
+    rankLabel: (rank, n) => rank > 0
+      ? `Your parlor is <b>#${rank}</b> worldwide`
+      : (n ? `Showing top <b>${n}</b> parlors` : 'No scores yet — sell some cones!'),
+  };
+}
+
+function applyLbChrome(mode) {
+  const meta = lbModeMeta(mode);
+  const head = $('lb-head');
+  const list = $('lb-list');
+  if (head) {
+    head.className = 'lb-head mode-' + meta.mode;
+    const k = $('lb-kicker'); if (k) k.textContent = meta.kicker;
+    const t = $('lb-title'); if (t) t.textContent = meta.title;
+    const m = $('lb-metric'); if (m) m.textContent = meta.metric;
+  }
+  if (list) list.className = 'lb-list mode-' + meta.mode;
+  const col = $('lb-col-val'); if (col) col.textContent = meta.col;
+  const back = $('lb-back');
+  if (back) {
+    const showBack = RANKINGS_OVERLAY && (meta.mode === 'clan' || meta.mode === 'friends');
+    back.classList.toggle('show', showBack);
+    back.textContent = meta.mode === 'clan' ? '← Back to clan' : '← Back to friends';
+  }
+  return meta;
+}
 
 function lbBoardLocal() {
   const me = { n: (G.parlor || 'Your Parlor'), c: G.stats.cones, me: true };
@@ -1440,23 +1578,18 @@ function lbBoardLocal() {
 }
 
 function paintLeaderboard(board, statusText, noteText) {
+  const meta = applyLbChrome(LB_MODE);
   const rank = board.findIndex(r => r.me) + 1;
   const status = $('lb-status');
   if (status) status.textContent = statusText || '';
   const note = $('lb-note');
   if (note && noteText) note.textContent = noteText;
-  if (rank > 0) {
-    $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length}`;
-  } else {
-    $('lb-rank').innerHTML = board.length
-      ? `Showing top <b>${board.length}</b> parlors`
-      : 'No scores yet — sell some cones!';
-  }
+  $('lb-rank').innerHTML = meta.rankLabel(rank, board.length);
   $('lb-list').innerHTML = board.map((r, i) =>
     `<div class="lb-row${r.me ? ' me' : ''}">
        <span class="lb-pos">#${r.rank || (i + 1)}</span>
        <span class="lb-name">${r.me ? r.n + ' (you)' : r.n}${r.role === 'owner' ? ' ★' : ''}</span>
-       <span class="lb-val">${fmt(r.c)}</span>
+       <span class="lb-val">${fmt(r.c)}<small>${meta.unit}</small></span>
      </div>`).join('') || '<p class="tiny-note">Nobody here yet.</p>';
 }
 
@@ -1471,18 +1604,23 @@ function mapLbRows(rows) {
 }
 
 function showSocialPanes() {
-  const board = SOCIAL_TAB === 'board' || SOCIAL_TAB === 'season';
-  const friends = SOCIAL_TAB === 'friends';
-  const clan = SOCIAL_TAB === 'clan';
+  const showRanks = SOCIAL_TAB === 'board' || SOCIAL_TAB === 'season'
+    || (SOCIAL_TAB === 'clan' && RANKINGS_OVERLAY)
+    || (SOCIAL_TAB === 'friends' && RANKINGS_OVERLAY);
+  const showFriendsHome = SOCIAL_TAB === 'friends' && !RANKINGS_OVERLAY;
+  const showClanHome = SOCIAL_TAB === 'clan' && !RANKINGS_OVERLAY;
   const pb = $('social-pane-board');
   const pf = $('social-pane-friends');
   const pc = $('social-pane-clan');
-  if (pb) pb.style.display = board ? 'block' : 'none';
-  if (pf) pf.style.display = friends ? 'block' : 'none';
-  if (pc) pc.style.display = clan ? 'block' : 'none';
+  if (pb) pb.style.display = showRanks ? 'block' : 'none';
+  if (pf) pf.style.display = showFriendsHome ? 'block' : 'none';
+  if (pc) pc.style.display = showClanHome ? 'block' : 'none';
   document.querySelectorAll('.lb-tab[data-social]').forEach(t => {
-    t.classList.toggle('on', t.getAttribute('data-social') === SOCIAL_TAB);
+    const id = t.getAttribute('data-social');
+    t.classList.toggle('on', id === SOCIAL_TAB);
   });
+  // Keep mode chrome in sync even before rows paint
+  if (showRanks) applyLbChrome(LB_MODE);
 }
 
 async function renderBoardRankings() {
@@ -1508,12 +1646,7 @@ async function renderBoardRankings() {
     let rows = [];
     let status = '';
     let note = '';
-    if (LB_MODE === 'friends') {
-      rows = await backend.fetchFriendsLeaderboard(100);
-      status = rows.length ? 'Friends board (live)' : 'No friends on the board yet';
-      note = 'Accepted friends only · lifetime cones.';
-      if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
-    } else if (LB_MODE === 'season') {
+    if (LB_MODE === 'season') {
       const season = CACHED_SEASON || await backend.getActiveSeason();
       CACHED_SEASON = season;
       rows = await backend.fetchSeasonLeaderboard(100);
@@ -1523,26 +1656,31 @@ async function renderBoardRankings() {
         rows = [];
       } else {
         const leftMs = Math.max(0, new Date(season.ends_at).getTime() - Date.now());
-        status = season.name + ' (live)';
-        note = season.name + ' · ' + fmtTime(leftMs / 1000) + ' left · season cones only';
-        if (!rows.length) status = season.name + ' — be the first on the board!';
+        status = 'Live cup · ' + fmtTime(leftMs / 1000) + ' left';
+        note = 'Season cones only — resets each Scoop Cup (not lifetime Global).';
+        if (!rows.length) status = season.name + ' — be the first on the cup board!';
       }
+    } else if (LB_MODE === 'friends') {
+      rows = await backend.fetchFriendsLeaderboard(100);
+      status = rows.length ? 'Live · friends only' : 'No friends on the board yet';
+      note = 'Accepted friends · lifetime cones (not the worldwide Global board).';
+      if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
     } else if (LB_MODE === 'clan') {
       rows = await backend.fetchClanLeaderboard(100);
       const clan = CACHED_CLAN || await backend.getMyClan();
       CACHED_CLAN = clan;
       if (!clan) {
         status = 'Join a Scoop Clan to race as a team';
-        note = 'Open the Clan tab to create or join with a code.';
+        note = 'Open Clan to create or join with a code — this board is teammates only.';
         rows = [];
       } else {
-        status = clan.name + ' clan board (live)';
-        note = 'Clan mates · Scoop Cup cones (lifetime if no season).';
+        status = 'Live · ' + (clan.member_count || rows.length) + ' scoopers in clan';
+        note = 'Not the global board — only your clan’s Scoop Cup scoops.';
       }
     } else {
       rows = await backend.fetchLeaderboard(100, 'lifetime');
-      status = rows.length ? 'Global top 100 (live)' : 'Live board empty — you\'re early!';
-      note = 'Live top 100 by lifetime cones served.';
+      status = rows.length ? 'Live worldwide top 100' : 'Live board empty — you\'re early!';
+      note = 'Global lifetime cones — different from Clan (team) and Season (cup) boards.';
     }
     paintLeaderboard(mapLbRows(rows), status, note);
   } catch (e) {
@@ -1554,18 +1692,21 @@ async function renderBoardRankings() {
 async function renderSocial() {
   showSocialPanes();
   if (SOCIAL_TAB === 'board') {
-    if (LB_MODE !== 'friends' && LB_MODE !== 'clan') LB_MODE = 'global';
+    LB_MODE = 'global';
+    RANKINGS_OVERLAY = false;
     await renderBoardRankings();
   } else if (SOCIAL_TAB === 'season') {
     LB_MODE = 'season';
+    RANKINGS_OVERLAY = false;
     await renderBoardRankings();
-    // Soft reminder if cup ended with unclaimed rewards
     if (PENDING_SEASON_REWARD) showSeasonRewardModal(PENDING_SEASON_REWARD);
     else await checkSeasonRewards({ silent: true });
   } else if (SOCIAL_TAB === 'friends') {
-    await renderFriends();
+    if (RANKINGS_OVERLAY && LB_MODE === 'friends') await renderBoardRankings();
+    else await renderFriends();
   } else if (SOCIAL_TAB === 'clan') {
-    await renderClan();
+    if (RANKINGS_OVERLAY && LB_MODE === 'clan') await renderBoardRankings();
+    else await renderClan();
   }
 }
 
@@ -4664,16 +4805,25 @@ function wire() {
   $('btn-social').addEventListener('click', () => {
     SOCIAL_TAB = 'board';
     LB_MODE = 'global';
+    RANKINGS_OVERLAY = false;
     renderSocial();
     openModal('modal-social');
   });
   $('social-close').addEventListener('click', () => closeModal('modal-social'));
   $('lb-share').addEventListener('click', makeShareCard);
+  $('lb-back').addEventListener('click', () => {
+    RANKINGS_OVERLAY = false;
+    if (SOCIAL_TAB === 'clan') LB_MODE = 'global';
+    if (SOCIAL_TAB === 'friends') LB_MODE = 'global';
+    renderSocial();
+  });
   document.querySelectorAll('.lb-tab[data-social]').forEach(tab => {
     tab.addEventListener('click', () => {
       SOCIAL_TAB = tab.getAttribute('data-social') || 'board';
+      RANKINGS_OVERLAY = false;
       if (SOCIAL_TAB === 'board') LB_MODE = 'global';
       if (SOCIAL_TAB === 'season') LB_MODE = 'season';
+      if (SOCIAL_TAB === 'friends' || SOCIAL_TAB === 'clan') LB_MODE = 'global';
       renderSocial();
     });
   });
@@ -4710,13 +4860,15 @@ function wire() {
     toast('Invite code copied', 'mint');
   });
   $('clan-open-board').addEventListener('click', () => {
-    SOCIAL_TAB = 'board';
+    SOCIAL_TAB = 'clan';
     LB_MODE = 'clan';
+    RANKINGS_OVERLAY = true;
     renderSocial();
   });
   $('friends-open-board').addEventListener('click', () => {
-    SOCIAL_TAB = 'board';
+    SOCIAL_TAB = 'friends';
     LB_MODE = 'friends';
+    RANKINGS_OVERLAY = true;
     renderSocial();
   });
   $('clan-leave').addEventListener('click', () => {

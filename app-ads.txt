@@ -1,0 +1,4 @@
+# ScoopStack Ice Cream Idle — authorized ad sellers (IAB app-ads.txt)
+# Must be reachable at the ROOT of the developer website domain in App Store Connect.
+# AdMob snippet for publisher pub-6374834784608300:
+google.com, pub-6374834784608300, DIRECT, f08c47fec0942fa0

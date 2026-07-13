@@ -2,6 +2,8 @@
 
 Idle ice cream game (`play.html`) + landing page (`index.html`).
 
+Live site: https://zaku-seven.github.io/ScoopStack-Idle-Landing/
+
 ## Play locally
 
 ```bash
@@ -20,3 +22,9 @@ npm run test:e2e
 ```
 
 See `AGENTS.md` for Cloud Agent notes and `supabase/migrations/` for schema.
+
+## AdMob / app-ads.txt
+
+See **[ADS.md](./ADS.md)**. The App Store listing must include a Developer Website whose
+**host root** serves `/app-ads.txt` (GitHub project Pages paths are not enough).
+

@@ -43,6 +43,9 @@ npm run test:e2e       # real API e2e through Phase 4
   modal (`get_pending_season_reward` / `claim_season_reward`). Rank tiers grant stars + coins
   applied to local `G` on claim. `get_active_season` stays read-only; call
   `finalize_ended_seasons` (or the claim/pending RPCs) to flip expired seasons inactive.
+- Battery: the canvas loop **pauses while the tab is hidden** (also suspends WebAudio). Idle
+  frames throttle (~8–12fps); animated backdrops are cached and refreshed slowly. Settings
+  has an optional **Battery saver** toggle (lower FPS, simpler motion, capped DPR).
 
 If Supabase is down/unconfigured, the leaderboard falls back to local ghost rivals and
 Friends/Clan explain that a backend is required.

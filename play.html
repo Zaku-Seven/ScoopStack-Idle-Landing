@@ -2433,7 +2433,7 @@ function finishOnboarding() {
   updateVenueBanner();
   closeModal('modal-onboard');
   const title = document.querySelector('#modal-onboard h2');
-  if (title) title.textContent = 'Welcome!';
+  if (title) title.textContent = 'Welcome to Scoop Stack!';
   saveGame();
   backendBootstrap(v);
   setTimeout(() => { if (!G.tourDone) startTour(); }, 300);

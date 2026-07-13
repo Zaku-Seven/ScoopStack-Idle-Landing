@@ -926,6 +926,10 @@ button:disabled { cursor:default; }
       <div class="toggle on" id="tg-haptic"><div class="knob"></div></div>
     </div>
     <div class="set-row">
+      <div><div class="set-label">Battery saver</div><div class="set-sub">Lower frame rate &amp; simpler motion</div></div>
+      <div class="toggle" id="tg-battery"><div class="knob"></div></div>
+    </div>
+    <div class="set-row">
       <div><div class="set-label">Number format</div><div class="set-sub" id="fmt-sub">Short (1.2K, 3.4M)</div></div>
       <div class="toggle" id="tg-fmt"><div class="knob"></div></div>
     </div>
@@ -2163,7 +2167,7 @@ function freshState() {
       prestiges:0, totalStars:0, totalCoinsEarned:0,
       playStart: Date.now(),
     },
-    opts: { sound:true, music:true, haptic:true, sciFmt:false, camView:'climb' },
+    opts: { sound:true, music:true, haptic:true, batterySaver:false, sciFmt:false, camView:'climb' },
     parlor: '',
     onboarded: false,
     tourDone: false,
@@ -2205,6 +2209,8 @@ const R = {
   lastTickPerf: performance.now(),
   saveAccum: 0,
   uiAccum: 0,
+  lastDrawPerf: 0,
+  loopOn: false,
 };
 
 /* ============================================================
@@ -2916,7 +2922,8 @@ function checkAchievements(silent) {
    CANVAS RENDERING
    ============================================================ */
 const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
+const gameCtx = canvas.getContext('2d');
+let ctx = gameCtx; // temporarily swapped when painting the backdrop cache
 let REDUCE_MOTION = false;
 try {
   if (window.matchMedia) {
@@ -2926,16 +2933,60 @@ try {
   }
 } catch (e) { /* matchMedia unavailable */ }
 let CW = 0, CH = 0, DPR = 1;
+let bgCanvas = null, bgCtx = null, bgLastPaint = 0, bgCacheWorld = -1;
+
+/** True when the stage needs smooth animation this frame. */
+function isVisuallyBusy() {
+  if (R.falling || R.shake > 0 || R.goldActive) return true;
+  if (R.particles.length || R.pops.length) return true;
+  if (R.comboShow >= 2 && R.comboTimer > 0) return true;
+  if (R.landWindow > 0) return true;
+  const now = performance.now();
+  for (let i = 0; i < R.stack.length; i++) {
+    const b = R.stack[i].bornAt;
+    if (b && now - b < 280) return true;
+  }
+  // auto-scooper mid-drop cadence — stay smooth while scoops fly in
+  if (handRate() > 0 && R.falling) return true;
+  return false;
+}
+
+function motionFrozen() {
+  return REDUCE_MOTION || !!(G && G.opts && G.opts.batterySaver);
+}
+
+/** Backdrop / wobble clock — frozen or stepped when idle to cut GPU work. */
+function animTimeSec() {
+  if (motionFrozen()) return 0;
+  const ms = performance.now();
+  if (!isVisuallyBusy()) return Math.floor(ms / 200) * 0.2;
+  return ms / 1000;
+}
+
+function ensureBgCache() {
+  if (!bgCanvas) {
+    bgCanvas = document.createElement('canvas');
+    bgCtx = bgCanvas.getContext('2d', { alpha: false });
+  }
+  if (bgCanvas.width !== canvas.width || bgCanvas.height !== canvas.height) {
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    bgLastPaint = 0;
+  }
+}
 
 function resizeCanvas() {
   const stage = document.getElementById('stage');
   const w = stage.clientWidth, h = stage.clientHeight;
-  if (w === CW && h === CH) return;
+  const maxDpr = (G && G.opts && G.opts.batterySaver) ? 1.5 : 2;
+  const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  if (w === CW && h === CH && nextDpr === DPR) return;
   CW = w; CH = h;
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = nextDpr;
   canvas.width = Math.floor(w * DPR);
   canvas.height = Math.floor(h * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bgLastPaint = 0; // force backdrop cache refresh
 }
 
 /* Floating "+coins / lucky" feedback.
@@ -3297,7 +3348,7 @@ function bdGull(x, y, s) {
 
 function drawBackdrop() {
   const w = WORLDS[G.world || 0] || WORLDS[0];
-  const t = REDUCE_MOTION ? 0 : performance.now() / 1000;
+  const t = animTimeSec();
   const H = CH, W = CW, hz = CH * 0.62;
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, w.sky[0]); g.addColorStop(0.55, w.sky[1] || w.sky[0]); g.addColorStop(1, w.sky[2] || w.sky[1] || w.sky[0]);
@@ -3405,11 +3456,30 @@ function drawBackdrop() {
   }
 }
 
+function blitBackdrop(now) {
+  ensureBgCache();
+  const world = G.world || 0;
+  const saver = motionFrozen();
+  const busy = isVisuallyBusy();
+  // Animated backdrops are expensive; refresh far less often than the scoop layer.
+  const interval = saver ? 400 : (busy ? 120 : 220);
+  if (world !== bgCacheWorld) { bgCacheWorld = world; bgLastPaint = 0; }
+  if (!bgLastPaint || now - bgLastPaint >= interval) {
+    bgLastPaint = now;
+    ctx = bgCtx;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawBackdrop();
+    ctx = gameCtx;
+  }
+  gameCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  gameCtx.drawImage(bgCanvas, 0, 0, CW, CH);
+}
+
 function render() {
   resizeCanvas();
-  ctx.clearRect(0, 0, CW, CH);
+  ctx = gameCtx;
   updateStackHud();
-  drawBackdrop();
+  blitBackdrop(performance.now());
 
   let ox = 0, oy = 0;
   if (R.shake > 0) {
@@ -3431,8 +3501,8 @@ function render() {
   if (fitMode) {
     const targetScale = computeFit();
     if (R.camScale === undefined) R.camScale = targetScale;
-    else R.camScale += (targetScale - R.camScale) * (REDUCE_MOTION ? 1 : 0.12);
-    R.camY += (0 - R.camY) * (REDUCE_MOTION ? 1 : 0.12);   // ease any climb offset back to 0
+    else R.camScale += (targetScale - R.camScale) * (motionFrozen() ? 1 : 0.12);
+    R.camY += (0 - R.camY) * (motionFrozen() ? 1 : 0.12);   // ease any climb offset back to 0
     // anchor the zoom at the cone's base centre (cx, tip) so the tower scales in
     // place and stays horizontally centred instead of drifting toward x=0
     const tip = coneTipY();
@@ -3442,8 +3512,8 @@ function render() {
   } else {
     const targetCamY = computeCamY();
     if (R.camY === undefined) R.camY = targetCamY;
-    else R.camY += (targetCamY - R.camY) * (REDUCE_MOTION ? 1 : 0.12);
-    R.camScale += (1 - R.camScale) * (REDUCE_MOTION ? 1 : 0.12);  // ease zoom back to 1
+    else R.camY += (targetCamY - R.camY) * (motionFrozen() ? 1 : 0.12);
+    R.camScale += (1 - R.camScale) * (motionFrozen() ? 1 : 0.12);  // ease zoom back to 1
     ctx.translate(0, R.camY);
   }
 
@@ -3457,8 +3527,8 @@ function render() {
 
   // stacked scoops (bottom -> top), slight wobble near the top
   const n = R.stack.length;
-  const wobbleAmp = REDUCE_MOTION ? 0 : Math.min(n * 0.4, 4);
-  const t = performance.now() / 600;
+  const wobbleAmp = motionFrozen() ? 0 : Math.min(n * 0.4, 4);
+  const t = motionFrozen() ? 0 : animTimeSec() * (1000 / 600);
   for (let i = 0; i < n; i++) {
     const cy = coneTopY() - coneSeat() - i * scoopGap();
     const sway = (i / Math.max(1,n)) * wobbleAmp * Math.sin(t + i*0.5);
@@ -3475,7 +3545,7 @@ function render() {
   // falling scoop: stretch vertically with speed
   if (R.falling) {
     const vy = R.falling.vy || 0;
-    const stretch = REDUCE_MOTION ? 0 : Math.min(0.28, Math.max(0, vy * 0.016));
+    const stretch = motionFrozen() ? 0 : Math.min(0.28, Math.max(0, vy * 0.016));
     drawScoop(cx, R.falling.y, R.falling.flavorIdx, 1 - stretch * 0.6, 1 + stretch);
   }
 
@@ -3556,70 +3626,75 @@ function render() {
 /* ============================================================
    MAIN LOOP
    ============================================================ */
-function tick(now) {
-  const dt = Math.min(100, now - R.lastTickPerf); // clamp dt (tab switches)
-  R.lastTickPerf = now;
-
-  if (!R.paused) {
-    // auto-scooper drops scoops on its own (only after "Auto-scooper" is bought)
-    const hr = handRate();
-    R.lastPlace += dt;
-    if (hr > 0 && !R.falling && R.lastPlace >= Math.max(150, 1000 / Math.min(hr, 6))) {
-      spawnFalling();
-      R.lastPlace = 0;
-    }
-    // gravity for the falling scoop (faster with the speed upgrade)
-    if (R.falling) {
-      R.falling.vy += (0.6 + 0.05 * G.upg.speed) * (dt / 16.7);
-      R.falling.y += R.falling.vy * (dt / 16.7);
-      const targetY = coneTopY() - coneSeat() - R.stack.length * scoopGap();
-      if (R.falling.y >= targetY) {
-        R.falling.y = targetY;
-        landScoop();
-      }
-    }
-    // combo / land windows
-    if (R.landWindow > 0) R.landWindow -= dt / 16.7;
-    if (R.comboTimer > 0) {
-      R.comboTimer -= dt / 16.7;
-      if (R.comboTimer <= 0) { endCombo(); }
-    }
-    // high auto-scooper rates beyond the visible cadence pop straight onto the stack
-    if (hr > 6) {
-      R.handAccum += (hr - 6) * (dt / 1000);
-      let guard = 0;
-      while (R.handAccum >= 1 && guard < 5000) {
-        R.handAccum -= 1;
-        onAutoScoop();
-        guard++;
-      }
-      // cap visual stack height so giant auto-rates don't draw 1000 scoops
-      if (R.stack.length > scoopsPerCone()) {
-        R.stack = R.stack.slice(-scoopsPerCone());
-      }
-    }
-    // golden scoop scheduling
-    if (G.pendingGold > 0 && !R.goldActive) {
-      R.goldTimer -= dt;
-      if (R.goldTimer <= 0) { G.pendingGold--; trySpawnGold(); }
-    } else if (!R.goldActive) {
-      R.goldTimer -= dt;
-      if (R.goldTimer <= 0) trySpawnGold();
-    }
-    if (R.goldActive) {
-      R.goldLife -= dt;
-      if (R.goldLife <= 0) hideGold();
-    }
-    // boost expiry
-    if (G.boost.until && Date.now() > G.boost.until) {
-      G.boost.until = 0; G.boost.mult = 1; G.boost.label = '';
-      updateBoostBanner();
+function simulate(dt) {
+  if (R.paused) return;
+  const hr = handRate();
+  R.lastPlace += dt;
+  if (hr > 0 && !R.falling && R.lastPlace >= Math.max(150, 1000 / Math.min(hr, 6))) {
+    spawnFalling();
+    R.lastPlace = 0;
+  }
+  if (R.falling) {
+    R.falling.vy += (0.6 + 0.05 * G.upg.speed) * (dt / 16.7);
+    R.falling.y += R.falling.vy * (dt / 16.7);
+    const targetY = coneTopY() - coneSeat() - R.stack.length * scoopGap();
+    if (R.falling.y >= targetY) {
+      R.falling.y = targetY;
+      landScoop();
     }
   }
+  if (R.landWindow > 0) R.landWindow -= dt / 16.7;
+  if (R.comboTimer > 0) {
+    R.comboTimer -= dt / 16.7;
+    if (R.comboTimer <= 0) { endCombo(); }
+  }
+  if (hr > 6) {
+    R.handAccum += (hr - 6) * (dt / 1000);
+    let guard = 0;
+    // Cap work per frame — was 5000 and could melt phones at high rates
+    const maxSteps = Math.min(120, 24 + Math.ceil(dt / 4));
+    while (R.handAccum >= 1 && guard < maxSteps) {
+      R.handAccum -= 1;
+      onAutoScoop();
+      guard++;
+    }
+    if (R.stack.length > scoopsPerCone()) {
+      R.stack = R.stack.slice(-scoopsPerCone());
+    }
+  }
+  if (G.pendingGold > 0 && !R.goldActive) {
+    R.goldTimer -= dt;
+    if (R.goldTimer <= 0) { G.pendingGold--; trySpawnGold(); }
+  } else if (!R.goldActive) {
+    R.goldTimer -= dt;
+    if (R.goldTimer <= 0) trySpawnGold();
+  }
+  if (R.goldActive) {
+    R.goldLife -= dt;
+    if (R.goldLife <= 0) hideGold();
+  }
+  if (G.boost.until && Date.now() > G.boost.until) {
+    G.boost.until = 0; G.boost.mult = 1; G.boost.label = '';
+    updateBoostBanner();
+  }
+}
 
-  render();
+function frameBudgetMs() {
+  const saver = G.opts.batterySaver;
+  if (isVisuallyBusy()) return saver ? 33 : 0; // ~30fps or uncapped
+  return saver ? 120 : 80;                     // ~8–12fps when settled
+}
 
-  // periodic UI refresh (4x/sec) and autosave (every 8s)
+function tick(now) {
+  if (document.hidden) {
+    R.loopOn = false;
+    return;
+  }
+  const dt = Math.min(100, now - R.lastTickPerf);
+  R.lastTickPerf = now;
+
+  simulate(dt);
+
   R.uiAccum += dt;
   if (R.uiAccum >= 250) {
     R.uiAccum = 0;
@@ -3630,7 +3705,59 @@ function tick(now) {
   R.saveAccum += dt;
   if (R.saveAccum >= 8000) { R.saveAccum = 0; saveGame(); }
 
+  const budget = frameBudgetMs();
+  if (!R.lastDrawPerf || now - R.lastDrawPerf >= budget) {
+    R.lastDrawPerf = now;
+    render();
+  }
+
+  R.loopOn = true;
   requestAnimationFrame(tick);
+}
+
+function startGameLoop() {
+  if (R.loopOn || document.hidden) return;
+  R.lastTickPerf = performance.now();
+  R.loopOn = true;
+  requestAnimationFrame(tick);
+}
+
+let boostBannerIv = null;
+
+function pauseForBackground() {
+  R.loopOn = false;
+  saveGame();
+  if (AC && AC.state === 'running') {
+    try { AC.suspend(); } catch (e) {}
+  }
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if (boostBannerIv) { clearInterval(boostBannerIv); boostBannerIv = null; }
+}
+
+function resumeFromBackground() {
+  const now = performance.now();
+  const elapsed = Math.max(0, now - R.lastTickPerf);
+  R.lastTickPerf = now;
+  let left = Math.min(elapsed, 4000);
+  while (left > 0) {
+    const step = Math.min(100, left);
+    simulate(step);
+    left -= step;
+  }
+  if (AC && AC.state === 'suspended' && _audioUnlocked) {
+    try { AC.resume(); } catch (e) {}
+  }
+  if (G.opts.music && _audioUnlocked) {
+    if (musicState.playing) {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = setInterval(musicLoop, 200);
+    } else {
+      startMusic();
+    }
+  }
+  if (!boostBannerIv) boostBannerIv = setInterval(updateBoostBanner, 1000);
+  bgLastPaint = 0;
+  startGameLoop();
 }
 
 /* ============================================================
@@ -3818,7 +3945,7 @@ function startMusic() {
     musicState.beat = 0;
     musicState.nextTime = a.currentTime + 0.1;
     if (musicTimer) clearInterval(musicTimer);
-    musicTimer = setInterval(musicLoop, 60);
+    musicTimer = setInterval(musicLoop, 200);
   }
   MUS_BUS.gain.cancelScheduledValues(a.currentTime);
   MUS_BUS.gain.setValueAtTime(MUS_BUS.gain.value, a.currentTime);
@@ -3856,9 +3983,10 @@ const fxCtx = fxCanvas.getContext('2d');
 let fxParticles = [];
 let fxRunning = false;
 function fxResize() {
-  fxCanvas.width = window.innerWidth * (window.devicePixelRatio||1);
-  fxCanvas.height = window.innerHeight * (window.devicePixelRatio||1);
-  fxCtx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  const dpr = Math.min(window.devicePixelRatio || 1, (G && G.opts && G.opts.batterySaver) ? 1.5 : 2);
+  fxCanvas.width = window.innerWidth * dpr;
+  fxCanvas.height = window.innerHeight * dpr;
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 const FX_COLORS = ['#F7B3C2','#A8E6CF','#F6C544','#E76A8B','#6BB6E0','#9B6FD4'];
 function fxConfetti() { fxBurst(window.innerWidth/2, window.innerHeight*0.4, 80); }
@@ -4455,6 +4583,8 @@ function wire() {
     if (ac() && ac().state === 'suspended') ac().resume();
     const p = pointerPos(e, stage);
     tapStage(p.x, p.y);
+    R.lastDrawPerf = 0; // draw on next RAF even if we were idle-throttled
+    if (!R.loopOn) startGameLoop();
   };
   stage.addEventListener('pointerdown', onTap);
 
@@ -4674,6 +4804,12 @@ function wire() {
   bindToggle('tg-music', 'music');
   $('tg-music').addEventListener('click', () => setMusic(G.opts.music));
   bindToggle('tg-haptic', 'haptic');
+  bindToggle('tg-battery', 'batterySaver');
+  $('tg-battery').addEventListener('click', () => {
+    bgLastPaint = 0;
+    resizeCanvas();
+    fxResize();
+  });
   $('tg-fmt').addEventListener('click', () => {
     G.opts.sciFmt = !G.opts.sciFmt;
     $('tg-fmt').classList.toggle('on', G.opts.sciFmt);
@@ -4741,12 +4877,13 @@ function wire() {
     });
   });
 
-  // save on hide/unload
+  // save / pause when backgrounded so phones aren't rendering 60fps into a pocket
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) saveGame();
+    if (document.hidden) pauseForBackground();
+    else resumeFromBackground();
   });
   window.addEventListener('beforeunload', saveGame);
-  window.addEventListener('resize', () => { resizeCanvas(); fxResize(); });
+  window.addEventListener('resize', () => { resizeCanvas(); fxResize(); bgLastPaint = 0; });
 }
 
 function bindToggle(elId, optKey) {
@@ -4805,6 +4942,7 @@ async function init() {
   // sync settings toggles
   $('tg-fmt').classList.toggle('on', G.opts.sciFmt);
   $('fmt-sub').textContent = G.opts.sciFmt ? 'Scientific (1.2e6)' : 'Short (1.2K, 3.4M)';
+  $('tg-battery').classList.toggle('on', !!G.opts.batterySaver);
   applyCamView();
 
   wire();
@@ -4849,10 +4987,10 @@ async function init() {
 
   // start loop
   R.lastTickPerf = performance.now();
-  requestAnimationFrame(tick);
+  startGameLoop();
 
   // periodic boost banner countdown
-  setInterval(updateBoostBanner, 1000);
+  boostBannerIv = setInterval(updateBoostBanner, 1000);
 
   // mark any already-earned achievements as done WITHOUT firing toasts/sounds
   checkAchievements(true);

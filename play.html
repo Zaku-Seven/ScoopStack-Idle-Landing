@@ -1103,6 +1103,14 @@ button:disabled { cursor:default; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script>
+(function () {
+  var h = location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1') {
+    document.write('<script src="js/config.local.js"><\\/script>');
+  }
+})();
+</script>
 <script src="js/scoop-backend.js"></script>
 <script>
 'use strict';

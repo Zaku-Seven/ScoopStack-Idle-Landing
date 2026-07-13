@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * E2E: Phase 0–4 against a real Supabase (local or remote).
+ * E2E: Phase 0–4d against a real Supabase (local or remote).
  * Requires js/config.js (or SUPABASE_URL + SUPABASE_ANON_KEY env).
  */
 import { createClient } from '@supabase/supabase-js';
@@ -295,11 +295,70 @@ async function main() {
   assert(!clanBoard.some((r) => r.parlor_name === 'Cara Cone'), 'cara not on bob clan board');
   pass('Phase 4c: clan season board');
 
-  const { error: leaveErr } = await alice.sb.rpc('leave_clan');
+  // Kick (owner only)
+  const { error: aliceKickFail } = await alice.sb.rpc('kick_clan_member', {
+    p_user_id: bob.user.id,
+  });
+  assert(aliceKickFail, 'member cannot kick');
+  const { data: afterKick, error: kickErr } = await bob.sb.rpc('kick_clan_member', {
+    p_user_id: alice.user.id,
+  });
+  assert(!kickErr, `kick: ${kickErr?.message}`);
+  assert(afterKick && afterKick.member_count === 1, 'alice kicked');
+  const { data: aliceClanAfterKick } = await alice.sb.rpc('get_my_clan');
+  assert(!aliceClanAfterKick, 'alice no longer in clan');
+  pass('Phase 4d: owner can kick member');
+
+  // Leave (cara joins bob then leaves)
+  const { data: caraJoin } = await cara.sb.rpc('get_my_clan');
+  // cara may already own Other Clan from earlier — leave first if needed
+  if (caraJoin) {
+    await cara.sb.rpc('leave_clan');
+  }
+  const { data: bobClan } = await bob.sb.rpc('get_my_clan');
+  const { error: caraJoinErr } = await cara.sb.rpc('join_clan', {
+    p_invite_code: bobClan.invite_code,
+  });
+  assert(!caraJoinErr, caraJoinErr?.message);
+  const { error: leaveErr } = await cara.sb.rpc('leave_clan');
   assert(!leaveErr, leaveErr?.message);
-  const { data: afterLeave } = await alice.sb.rpc('get_my_clan');
-  assert(!afterLeave, 'alice left clan');
+  const { data: afterLeave } = await cara.sb.rpc('get_my_clan');
+  assert(!afterLeave, 'cara left clan');
   pass('Phase 4b: leave clan');
+
+  // Season-end rewards: insert ended season + scores, then claim
+  const { execSync } = await import('node:child_process');
+  const slug = `cup-classic-${Date.now()}`;
+  const endedRaw = execSync(
+    `docker exec supabase_db_scoopstack psql -U postgres -Atc "insert into public.seasons (name, slug, starts_at, ends_at, is_active) values ('Cup Classic', '${slug}', now() - interval '7 days', now() - interval '1 hour', false) returning id;"`,
+    { encoding: 'utf8' }
+  );
+  const endedId = (String(endedRaw).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i) || [])[0];
+  assert(endedId, `ended season id from: ${endedRaw}`);
+  execSync(
+    `docker exec supabase_db_scoopstack psql -U postgres -c "insert into public.season_scores (season_id, user_id, cones) values ('${endedId}', '${bob.user.id}', 9000), ('${endedId}', '${alice.user.id}', 1000) on conflict do nothing;"`,
+    { encoding: 'utf8' }
+  );
+
+  const { data: seasonPending, error: pendErr } = await bob.sb.rpc('get_pending_season_reward');
+  assert(!pendErr, pendErr?.message);
+  assert(seasonPending && seasonPending.season_id === endedId, 'bob has pending reward');
+  assert(Number(seasonPending.rank) === 1, `bob rank ${seasonPending.rank}`);
+  assert(Number(seasonPending.reward_stars) === 5, 'rank 1 gets 5 stars');
+
+  const { data: claimed, error: claimErr } = await bob.sb.rpc('claim_season_reward', {
+    p_season_id: endedId,
+  });
+  assert(!claimErr, claimErr?.message);
+  assert(Number(claimed.reward_stars) === 5, 'claimed stars');
+  const { error: claimAgain } = await bob.sb.rpc('claim_season_reward', {
+    p_season_id: endedId,
+  });
+  assert(claimAgain, 'double claim blocked');
+  const { data: pendingAfter } = await bob.sb.rpc('get_pending_season_reward');
+  // may still be another ended season, but not this one
+  if (pendingAfter) assert(pendingAfter.season_id !== endedId, 'classic cup no longer pending');
+  pass('Phase 4d: season-end rewards claim');
 
   console.log('\nAll e2e checks passed.');
   console.log(JSON.stringify({ passed: results.length, results }, null, 2));

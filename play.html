@@ -1086,6 +1086,17 @@ button:disabled { cursor:default; }
   </div>
 </div>
 
+<div class="modal-scrim" id="modal-season-reward">
+  <div class="modal">
+    <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
+    <h2 id="sr-title">Scoop Cup complete!</h2>
+    <p id="sr-sub">Your parlor finished the season.</p>
+    <div class="stats-grid" id="sr-stats" style="margin:10px 0 14px"></div>
+    <button class="modal-btn pink" id="sr-claim">Claim rewards</button>
+    <button class="modal-btn secondary" id="sr-later">Later</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/scoop-backend.js"></script>
@@ -1536,6 +1547,9 @@ async function renderSocial() {
   } else if (SOCIAL_TAB === 'season') {
     LB_MODE = 'season';
     await renderBoardRankings();
+    // Soft reminder if cup ended with unclaimed rewards
+    if (PENDING_SEASON_REWARD) showSeasonRewardModal(PENDING_SEASON_REWARD);
+    else await checkSeasonRewards({ silent: true });
   } else if (SOCIAL_TAB === 'friends') {
     await renderFriends();
   } else if (SOCIAL_TAB === 'clan') {
@@ -1578,17 +1592,82 @@ async function renderClan() {
       ['Clan season', fmt(clan.clan_season_cones || 0)],
     ].map(r => `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`).join('');
     const members = clan.members || [];
+    const canKick = clan.my_role === 'owner';
     $('clan-members').innerHTML = members.map(m =>
-      `<div class="friend-row">
+      `<div class="friend-row" data-uid="${m.user_id}">
         <div class="fr-mid">
           <div class="fr-name">${m.is_me ? m.parlor_name + ' (you)' : m.parlor_name}${m.role === 'owner' ? ' ★' : ''}</div>
           <div class="fr-meta">${fmt(m.season_cones || 0)} season · ${fmt(m.lifetime_cones || 0)} lifetime</div>
         </div>
+        ${canKick && !m.is_me && m.role !== 'owner'
+          ? '<div class="fr-actions"><button class="fr-btn no" data-act="kick">Kick</button></div>'
+          : ''}
       </div>`
     ).join('') || '<p class="tiny-note">No members yet.</p>';
   } catch (e) {
     console.warn('[clan]', e);
     toast('Could not load clan', 'pink');
+  }
+}
+
+let PENDING_SEASON_REWARD = null;
+
+async function checkSeasonRewards(opts) {
+  const options = opts || {};
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return null;
+  try {
+    const pending = await backend.getPendingSeasonReward();
+    PENDING_SEASON_REWARD = pending;
+    const dot = $('social-dot');
+    const btn = $('btn-social');
+    // Keep friend-request alert if already on; else season reward
+    if (pending) {
+      if (dot) dot.style.display = 'block';
+      if (btn) btn.classList.add('has-alert');
+      if (!options.silent) showSeasonRewardModal(pending);
+    }
+    return pending;
+  } catch (e) {
+    console.warn('[season reward]', e);
+    return null;
+  }
+}
+
+function showSeasonRewardModal(pending) {
+  if (!pending) return;
+  PENDING_SEASON_REWARD = pending;
+  $('sr-title').textContent = (pending.season_name || 'Scoop Cup') + ' complete!';
+  $('sr-sub').textContent = 'Your parlor placed #' + pending.rank + '. Claim your cup rewards.';
+  $('sr-stats').innerHTML = [
+    ['Rank', '#' + pending.rank],
+    ['Stars', '+' + (pending.reward_stars || 0)],
+    ['Coins', '+' + fmt(pending.reward_coins || 0)],
+  ].map(r => `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`).join('');
+  openModal('modal-season-reward');
+}
+
+async function claimPendingSeasonReward() {
+  const backend = window.ScoopBackend;
+  const pending = PENDING_SEASON_REWARD;
+  if (!backend || !pending || !pending.season_id) return;
+  try {
+    const claimed = await backend.claimSeasonReward(pending.season_id);
+    const stars = Number(claimed.reward_stars) || 0;
+    const coins = Number(claimed.reward_coins) || 0;
+    G.stars += stars;
+    G.stats.totalStars += stars;
+    G.coins += coins;
+    G.stats.totalCoinsEarned += coins;
+    PENDING_SEASON_REWARD = null;
+    saveGame();
+    bumpCloudScore(true);
+    closeModal('modal-season-reward');
+    fxConfetti();
+    toast('Cup rewards claimed!', 'gold', 'ic-medal');
+    renderAll();
+  } catch (e) {
+    toast((e && e.message) || 'Could not claim rewards', 'pink');
   }
 }
 
@@ -1611,10 +1690,11 @@ async function renderFriends() {
   try {
     const rows = await backend.listFriends();
     const pendingIn = rows.filter(r => r.status === 'pending' && r.direction === 'incoming');
+    const alertOn = pendingIn.length > 0 || !!PENDING_SEASON_REWARD;
     const dot = $('social-dot');
-    if (dot) dot.style.display = pendingIn.length ? 'block' : 'none';
+    if (dot) dot.style.display = alertOn ? 'block' : 'none';
     const btn = $('btn-social');
-    if (btn) btn.classList.toggle('has-alert', pendingIn.length > 0);
+    if (btn) btn.classList.toggle('has-alert', alertOn);
     if (!rows.length) {
       list.innerHTML = '<p class="tiny-note">No friends yet. Share your code or add someone else\'s.</p>';
       return;
@@ -1653,6 +1733,7 @@ async function backendBootstrap(parlorName) {
     try { CACHED_SEASON = await backend.getActiveSeason(); } catch (e) {}
     try { CACHED_CLAN = await backend.getMyClan(); } catch (e) {}
     renderFriends().catch(() => {});
+    checkSeasonRewards({ silent: false }).catch(() => {});
     refreshCloudSaveStatus();
   } catch (e) {
     console.warn('[ScoopBackend] init failed', e);
@@ -4516,6 +4597,30 @@ function wire() {
       }
     });
   });
+  $('clan-members').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act="kick"]');
+    if (!btn) return;
+    const row = btn.closest('[data-uid]');
+    if (!row) return;
+    const uid = row.getAttribute('data-uid');
+    const nameEl = row.querySelector('.fr-name');
+    const name = (nameEl && nameEl.textContent) || 'this parlor';
+    genericModal('ic-franchise', 'Kick parlor?', 'Remove ' + name + ' from your Scoop Clan?', {
+      cancel: true, okText: 'Kick',
+      onOk: async () => {
+        try {
+          await ScoopBackend.kickClanMember(uid);
+          closeModal('modal-generic');
+          toast('Kicked from clan', 'gold');
+          renderClan();
+        } catch (err) {
+          toast((err && err.message) || 'Could not kick', 'pink');
+        }
+      }
+    });
+  });
+  $('sr-claim').addEventListener('click', () => { claimPendingSeasonReward(); });
+  $('sr-later').addEventListener('click', () => closeModal('modal-season-reward'));
   $('friend-add').addEventListener('click', async () => {
     const input = $('friend-code-input');
     const code = (input && input.value || '').trim();
@@ -4630,7 +4735,7 @@ function wire() {
   // close modals by tapping scrim
   document.querySelectorAll('.modal-scrim').forEach(scrim => {
     scrim.addEventListener('click', (e) => {
-      if (e.target === scrim && scrim.id !== 'modal-offline' && scrim.id !== 'modal-prestige-confirm' && scrim.id !== 'modal-onboard') {
+      if (e.target === scrim && scrim.id !== 'modal-offline' && scrim.id !== 'modal-prestige-confirm' && scrim.id !== 'modal-onboard' && scrim.id !== 'modal-season-reward') {
         closeModal(scrim.id);
       }
     });

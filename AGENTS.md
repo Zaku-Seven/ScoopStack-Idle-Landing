@@ -29,8 +29,10 @@ npm run test:e2e       # real API e2e through Phase 4
 
 - Migrations: `supabase/migrations/`
 - Client: `js/scoop-backend.js` (loaded by `play.html`)
-- Config: `js/config.js` (local demo keys after `write-config`; for production set
-  `window.SCOOP_SUPABASE = { url, anonKey }` or edit the file)
+- Config: `js/config.js` holds the **hosted** Supabase URL + publishable key for
+  GitHub Pages. Local Docker overrides via `js/config.local.js` (`npm run write-config`).
+- Hosted project bootstrap: see `supabase/HOSTED.md` (run `hosted-bootstrap.sql`, enable
+  Anonymous auth).
 - Anonymous auth must stay enabled (see `supabase/config.toml`)
 - Cloud save: Settings → **Backup to cloud** / **Restore from cloud**. On boot, a newer
   cloud `last_seen` restores before offline earnings are calculated (newest wins).

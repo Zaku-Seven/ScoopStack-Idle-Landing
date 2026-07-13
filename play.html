@@ -317,34 +317,70 @@ button:disabled { cursor:default; }
   box-shadow:0 2px 0 var(--cream-2); cursor:pointer;
 }
 .lb-tab.on { background:var(--pink); color:#fff; box-shadow:0 2px 0 var(--pink-deep); }
-.lb-tab.on.season { background:var(--gold); color:var(--gold-deep); box-shadow:0 2px 0 var(--gold-deep); }
-.lb-tab.on.clan { background:var(--mint); color:var(--mint-text); box-shadow:0 2px 0 var(--mint-deep); }
-.lb-tab.on.friends { background:#E8D5F5; color:#6B3D8F; box-shadow:0 2px 0 #C9A6E0; }
+.lb-tab.on.season { background:#F6C544; color:#7A4E0A; box-shadow:0 2px 0 #A66B0E; }
+.lb-tab.on.clan { background:#12B87A; color:#fff; box-shadow:0 2px 0 #085538; }
+.lb-tab.on.friends { background:#8B4BB8; color:#fff; box-shadow:0 2px 0 #5A2A7A; }
 .lb-head {
-  text-align:left; border-radius:14px; padding:10px 12px; margin:0 0 10px;
+  text-align:left; border-radius:16px; padding:14px 14px 12px; margin:0 0 12px;
   background:var(--cream); box-shadow:0 2px 0 var(--cream-2);
 }
 .lb-head .lb-kicker {
-  font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;
-  color:var(--ink-soft); margin:0 0 2px;
+  font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--ink-soft); margin:0 0 4px;
 }
-.lb-head .lb-title { font-size:17px; font-weight:800; color:var(--pink-text); line-height:1.2; margin:0; }
+.lb-head .lb-title {
+  font-size:20px; font-weight:800; line-height:1.15; margin:0 0 8px;
+  color:var(--pink-text);
+}
 .lb-head .lb-metric {
-  display:inline-block; margin-top:7px; padding:3px 9px; border-radius:999px;
-  font-size:11px; font-weight:800; background:#fff; color:var(--ink-soft);
+  display:inline-block; margin-top:0; padding:4px 10px; border-radius:999px;
+  font-size:11px; font-weight:800; background:rgba(255,255,255,0.92); color:var(--ink-soft);
 }
-.lb-head.mode-global { background:linear-gradient(135deg,#FFE8EE,#FFF7EC); }
-.lb-head.mode-global .lb-title { color:var(--pink-text); }
-.lb-head.mode-global .lb-metric { color:var(--pink-deep); background:#fff; }
-.lb-head.mode-season { background:linear-gradient(135deg,#FFE9A8,#FFF7EC); }
-.lb-head.mode-season .lb-title { color:var(--gold-deep); }
-.lb-head.mode-season .lb-metric { color:#8A5A10; background:#FFF6D8; }
-.lb-head.mode-clan { background:linear-gradient(135deg,#CFF3E4,#FFF7EC); }
-.lb-head.mode-clan .lb-title { color:var(--mint-text); }
-.lb-head.mode-clan .lb-metric { color:var(--mint-text); background:#E7FBF2; }
-.lb-head.mode-friends { background:linear-gradient(135deg,#F0E3FA,#FFF7EC); }
-.lb-head.mode-friends .lb-title { color:#6B3D8F; }
-.lb-head.mode-friends .lb-metric { color:#6B3D8F; background:#F7EFFC; }
+/* Punchy headers - same energy as Team race green */
+.lb-head.mode-global {
+  background:linear-gradient(145deg,#B0234A 0%,#E76A8B 38%,#FF6E96 72%,#FFB3C7 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #8E1A3A, 0 10px 24px rgba(231,106,139,0.38);
+}
+.lb-head.mode-global .lb-kicker { color:#FFE0EA; }
+.lb-head.mode-global .lb-title { color:#fff; text-shadow:0 1px 0 rgba(90,10,35,0.35); }
+.lb-head.mode-global .lb-metric {
+  color:#B0234A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-season {
+  background:linear-gradient(145deg,#A66B0E 0%,#D99E1F 36%,#F6C544 70%,#FFE08A 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #7A4E0A, 0 10px 24px rgba(217,158,31,0.4);
+}
+.lb-head.mode-season .lb-kicker { color:#FFF0C8; }
+.lb-head.mode-season .lb-title { color:#fff; text-shadow:0 1px 0 rgba(80,45,0,0.35); }
+.lb-head.mode-season .lb-metric {
+  color:#8A5A10; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-clan {
+  background:linear-gradient(145deg,#0B6B4A 0%,#12B87A 40%,#3DDC97 78%,#7EF0B8 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #085538, 0 10px 24px rgba(12,140,90,0.35);
+}
+.lb-head.mode-clan .lb-kicker { color:#D8FFE9; }
+.lb-head.mode-clan .lb-title { color:#fff; text-shadow:0 1px 0 rgba(0,60,40,0.35); }
+.lb-head.mode-clan .lb-metric {
+  color:#0B6B4A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-friends {
+  background:linear-gradient(145deg,#5A2A7A 0%,#8B4BB8 40%,#C084FC 75%,#E9D5FF 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #3E1C56, 0 10px 24px rgba(139,75,184,0.38);
+}
+.lb-head.mode-friends .lb-kicker { color:#F3E8FF; }
+.lb-head.mode-friends .lb-title { color:#fff; text-shadow:0 1px 0 rgba(40,10,60,0.35); }
+.lb-head.mode-friends .lb-metric {
+  color:#5A2A7A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
 /* Clan team race - intentionally different from Global list */
 .clan-race { display:none; text-align:left; }
 .clan-race.show { display:block; }
@@ -405,10 +441,37 @@ button:disabled { cursor:default; }
 }
 .lb-back.show { display:inline-block; }
 .lb-list { margin:6px 0 10px; max-height:46vh; overflow-y:auto; }
-.lb-list.mode-clan .lb-row { border-left:3px solid var(--mint-deep); }
-.lb-list.mode-season .lb-row { border-left:3px solid var(--gold-deep); }
-.lb-list.mode-friends .lb-row { border-left:3px solid #C9A6E0; }
-.lb-list.mode-global .lb-row { border-left:3px solid var(--pink-deep); }
+.lb-list.mode-global .lb-row {
+  background:#FFD6E2; border:1.5px solid #FFA8C0; box-shadow:0 2px 0 #F08AA8;
+}
+.lb-list.mode-global .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #E76A8B, 0 2px 0 #F08AA8; border-color:#E76A8B;
+}
+.lb-list.mode-global .lb-val,
+.lb-list.mode-global .lb-row.me .lb-val { color:#B0234A; }
+.lb-list.mode-global .lb-row.me .lb-pos { color:#B0234A; }
+.lb-list.mode-global .lb-row.me .lb-val small { color:#B0234A; opacity:0.75; }
+.lb-list.mode-season .lb-row {
+  background:#FFE6A0; border:1.5px solid #F0D080; box-shadow:0 2px 0 #D4A84A;
+}
+.lb-list.mode-season .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #D99E1F, 0 2px 0 #D4A84A; border-color:#D99E1F;
+}
+.lb-list.mode-season .lb-val,
+.lb-list.mode-season .lb-row.me .lb-val { color:#8A5A10; }
+.lb-list.mode-season .lb-row.me .lb-pos { color:#8A5A10; }
+.lb-list.mode-season .lb-row.me .lb-val small { color:#8A5A10; opacity:0.75; }
+.lb-list.mode-clan .lb-row { border-left:3px solid #12B87A; }
+.lb-list.mode-friends .lb-row {
+  background:#EBD5FF; border:1.5px solid #D4B0F5; box-shadow:0 2px 0 #C084FC;
+}
+.lb-list.mode-friends .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #8B4BB8, 0 2px 0 #C084FC; border-color:#8B4BB8;
+}
+.lb-list.mode-friends .lb-val,
+.lb-list.mode-friends .lb-row.me .lb-val { color:#5A2A7A; }
+.lb-list.mode-friends .lb-row.me .lb-pos { color:#5A2A7A; }
+.lb-list.mode-friends .lb-row.me .lb-val small { color:#5A2A7A; opacity:0.75; }
 .lb-row { display:flex; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); }
 .lb-row.me { background:var(--mint); box-shadow:0 2px 0 var(--mint-deep); }
 .lb-pos { flex:0 0 auto; font-weight:800; color:var(--ink-soft); width:36px; text-align:left; }

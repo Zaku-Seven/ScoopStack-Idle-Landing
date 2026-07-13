@@ -241,6 +241,35 @@
     return data;
   }
 
+  async function kickClanMember(userId) {
+    const sb = getClient();
+    await ensureSession();
+    const { data, error } = await sb.rpc('kick_clan_member', {
+      p_user_id: userId,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function getPendingSeasonReward() {
+    const sb = getClient();
+    if (!sb) return null;
+    await ensureSession();
+    const { data, error } = await sb.rpc('get_pending_season_reward');
+    if (error) throw error;
+    return data || null;
+  }
+
+  async function claimSeasonReward(seasonId) {
+    const sb = getClient();
+    await ensureSession();
+    const { data, error } = await sb.rpc('claim_season_reward', {
+      p_season_id: seasonId,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   async function sendFriendRequest(friendCode) {
     const sb = getClient();
     await ensureSession();
@@ -373,6 +402,9 @@
     createClan,
     joinClan,
     leaveClan,
+    kickClanMember,
+    getPendingSeasonReward,
+    claimSeasonReward,
     sendFriendRequest,
     respondFriendRequest,
     listFriends,

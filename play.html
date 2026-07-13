@@ -317,15 +317,178 @@ button:disabled { cursor:default; }
   box-shadow:0 2px 0 var(--cream-2); cursor:pointer;
 }
 .lb-tab.on { background:var(--pink); color:#fff; box-shadow:0 2px 0 var(--pink-deep); }
+.lb-tab.on.season { background:#F6C544; color:#7A4E0A; box-shadow:0 2px 0 #A66B0E; }
+.lb-tab.on.clan { background:#12B87A; color:#fff; box-shadow:0 2px 0 #085538; }
+.lb-tab.on.friends { background:#8B4BB8; color:#fff; box-shadow:0 2px 0 #5A2A7A; }
+.lb-head {
+  text-align:left; border-radius:16px; padding:14px 14px 12px; margin:0 0 12px;
+  background:var(--cream); box-shadow:0 2px 0 var(--cream-2);
+}
+.lb-head .lb-kicker {
+  font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--ink-soft); margin:0 0 4px;
+}
+.lb-head .lb-title {
+  font-size:20px; font-weight:800; line-height:1.15; margin:0 0 8px;
+  color:var(--pink-text);
+}
+.lb-head .lb-metric {
+  display:inline-block; margin-top:0; padding:4px 10px; border-radius:999px;
+  font-size:11px; font-weight:800; background:rgba(255,255,255,0.92); color:var(--ink-soft);
+}
+/* Punchy headers - same energy as Team race green */
+.lb-head.mode-global {
+  background:linear-gradient(145deg,#B0234A 0%,#E76A8B 38%,#FF6E96 72%,#FFB3C7 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #8E1A3A, 0 10px 24px rgba(231,106,139,0.38);
+}
+.lb-head.mode-global .lb-kicker { color:#FFE0EA; }
+.lb-head.mode-global .lb-title { color:#fff; text-shadow:0 1px 0 rgba(90,10,35,0.35); }
+.lb-head.mode-global .lb-metric {
+  color:#B0234A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-season {
+  background:linear-gradient(145deg,#A66B0E 0%,#D99E1F 36%,#F6C544 70%,#FFE08A 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #7A4E0A, 0 10px 24px rgba(217,158,31,0.4);
+}
+.lb-head.mode-season .lb-kicker { color:#FFF0C8; }
+.lb-head.mode-season .lb-title { color:#fff; text-shadow:0 1px 0 rgba(80,45,0,0.35); }
+.lb-head.mode-season .lb-metric {
+  color:#8A5A10; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-clan {
+  background:linear-gradient(145deg,#0B6B4A 0%,#12B87A 40%,#3DDC97 78%,#7EF0B8 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #085538, 0 10px 24px rgba(12,140,90,0.35);
+}
+.lb-head.mode-clan .lb-kicker { color:#D8FFE9; }
+.lb-head.mode-clan .lb-title { color:#fff; text-shadow:0 1px 0 rgba(0,60,40,0.35); }
+.lb-head.mode-clan .lb-metric {
+  color:#0B6B4A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+.lb-head.mode-friends {
+  background:linear-gradient(145deg,#5A2A7A 0%,#8B4BB8 40%,#C084FC 75%,#E9D5FF 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #3E1C56, 0 10px 24px rgba(139,75,184,0.38);
+}
+.lb-head.mode-friends .lb-kicker { color:#F3E8FF; }
+.lb-head.mode-friends .lb-title { color:#fff; text-shadow:0 1px 0 rgba(40,10,60,0.35); }
+.lb-head.mode-friends .lb-metric {
+  color:#5A2A7A; background:rgba(255,255,255,0.95);
+  border:1.5px solid rgba(255,255,255,0.55);
+}
+/* Clan team race - intentionally different from Global list */
+.clan-race { display:none; text-align:left; }
+.clan-race.show { display:block; }
+.clan-race-banner {
+  border-radius:16px; padding:14px 14px 12px; margin:0 0 12px;
+  background:linear-gradient(145deg,#0B6B4A 0%,#12B87A 40%,#3DDC97 78%,#7EF0B8 100%);
+  color:#fff; box-shadow:0 5px 0 #085538, 0 10px 24px rgba(12,140,90,0.35);
+}
+.clan-race-banner .cr-kicker {
+  font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;
+  color:#D8FFE9; margin:0 0 4px;
+}
+.clan-race-banner .cr-title { font-size:20px; font-weight:800; line-height:1.15; margin:0 0 6px; color:#fff; text-shadow:0 1px 0 rgba(0,60,40,0.35); }
+.clan-race-banner .cr-sub { font-size:12px; font-weight:700; color:#E9FFF4; margin:0 0 10px; }
+.clan-race-tot {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+  background:rgba(255,255,255,0.22); border:1.5px solid rgba(255,255,255,0.35);
+  border-radius:12px; padding:8px 10px;
+}
+.clan-race-tot .cr-label { font-size:11px; font-weight:800; color:#E9FFF4; }
+.clan-race-tot .cr-num { font-size:24px; font-weight:800; line-height:1; color:#fff; }
+.clan-race-tot .cr-hint { font-size:10px; font-weight:700; color:#D8FFE9; text-align:right; }
+.cr-row {
+  display:grid; grid-template-columns:36px 1fr auto; gap:8px 10px; align-items:center;
+  background:#C5F6DE; border-radius:14px; padding:10px 11px; margin-bottom:8px;
+  box-shadow:0 2px 0 #6FD4A8; border:1.5px solid #8FE0BC;
+}
+.cr-row.me { background:#fff; box-shadow:0 0 0 2.5px #12B87A, 0 2px 0 #6FD4A8; border-color:#12B87A; }
+.cr-row.top1 { background:linear-gradient(135deg,#FFE9A8,#FFF7EC); box-shadow:0 2px 0 var(--gold-deep); border-color:#F0D080; }
+.cr-row.top1.me { box-shadow:0 0 0 2.5px var(--gold-deep), 0 2px 0 #C9A24A; }
+.cr-av {
+  width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:14px; color:#fff; background:#0F9B68;
+}
+.cr-row.top1 .cr-av { background:var(--gold-deep); color:#fff; }
+.cr-row.me .cr-av { background:var(--pink-deep); }
+.cr-mid { min-width:0; }
+.cr-name { font-weight:800; font-size:13px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cr-meta { font-size:11px; font-weight:700; color:var(--ink-soft); margin-top:1px; }
+.cr-badge {
+  display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px;
+  font-size:9px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;
+  background:#7EF0B8; color:#0B6B4A; vertical-align:middle;
+}
+.cr-badge.owner { background:var(--gold); color:var(--gold-deep); }
+.cr-score { text-align:right; font-weight:800; font-size:15px; color:#0B6B4A; }
+.cr-row.top1 .cr-score { color:var(--gold-deep); }
+.cr-score small { display:block; font-size:9px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+.cr-bar {
+  grid-column:1 / -1; height:10px; border-radius:999px; background:rgba(11,107,74,0.15); overflow:hidden;
+}
+.cr-bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#0B6B4A,#12B87A,#3DDC97); width:0%; transition:width .35s ease; }
+.cr-row.top1 .cr-bar > i { background:linear-gradient(90deg,var(--gold-deep),var(--gold)); }
+.cr-empty { text-align:left; font-size:13px; font-weight:700; color:var(--ink-soft); padding:8px 2px; }
+.lb-back {
+  display:none; border:none; background:transparent; font-family:inherit; font-weight:800;
+  font-size:12px; color:var(--ink-soft); padding:0; margin:0 0 8px; cursor:pointer; text-align:left;
+}
+.lb-back.show { display:inline-block; }
 .lb-list { margin:6px 0 10px; max-height:46vh; overflow-y:auto; }
+.lb-list.mode-global .lb-row {
+  background:#FFD6E2; border:1.5px solid #FFA8C0; box-shadow:0 2px 0 #F08AA8;
+}
+.lb-list.mode-global .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #E76A8B, 0 2px 0 #F08AA8; border-color:#E76A8B;
+}
+.lb-list.mode-global .lb-val,
+.lb-list.mode-global .lb-row.me .lb-val { color:#B0234A; }
+.lb-list.mode-global .lb-row.me .lb-pos { color:#B0234A; }
+.lb-list.mode-global .lb-row.me .lb-val small { color:#B0234A; opacity:0.75; }
+.lb-list.mode-season .lb-row {
+  background:#FFE6A0; border:1.5px solid #F0D080; box-shadow:0 2px 0 #D4A84A;
+}
+.lb-list.mode-season .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #D99E1F, 0 2px 0 #D4A84A; border-color:#D99E1F;
+}
+.lb-list.mode-season .lb-val,
+.lb-list.mode-season .lb-row.me .lb-val { color:#8A5A10; }
+.lb-list.mode-season .lb-row.me .lb-pos { color:#8A5A10; }
+.lb-list.mode-season .lb-row.me .lb-val small { color:#8A5A10; opacity:0.75; }
+.lb-list.mode-clan .lb-row { border-left:3px solid #12B87A; }
+.lb-list.mode-friends .lb-row {
+  background:#EBD5FF; border:1.5px solid #D4B0F5; box-shadow:0 2px 0 #C084FC;
+}
+.lb-list.mode-friends .lb-row.me {
+  background:#fff; box-shadow:0 0 0 2.5px #8B4BB8, 0 2px 0 #C084FC; border-color:#8B4BB8;
+}
+.lb-list.mode-friends .lb-val,
+.lb-list.mode-friends .lb-row.me .lb-val { color:#5A2A7A; }
+.lb-list.mode-friends .lb-row.me .lb-pos { color:#5A2A7A; }
+.lb-list.mode-friends .lb-row.me .lb-val small { color:#5A2A7A; opacity:0.75; }
 .lb-row { display:flex; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); }
 .lb-row.me { background:var(--mint); box-shadow:0 2px 0 var(--mint-deep); }
 .lb-pos { flex:0 0 auto; font-weight:800; color:var(--ink-soft); width:36px; text-align:left; }
 .lb-row.me .lb-pos { color:var(--mint-text); }
 .lb-name { flex:1 1 auto; font-weight:800; font-size:13px; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lb-val { flex:0 0 auto; font-weight:800; color:var(--gold-deep); }
+.lb-val { flex:0 0 auto; font-weight:800; color:var(--gold-deep); text-align:right; }
+.lb-val small { display:block; font-size:9px; font-weight:700; color:var(--ink-soft); letter-spacing:0.04em; text-transform:uppercase; }
 .lb-row.me .lb-val { color:var(--mint-text); }
+.lb-row.me .lb-val small { color:var(--mint-text); opacity:0.75; }
 .lb-status { font-size:11.5px; font-weight:700; color:var(--ink-soft); margin:0 2px 6px; text-align:left; }
+.lb-cols {
+  display:flex; align-items:center; gap:10px; padding:0 11px 4px; font-size:10px; font-weight:800;
+  letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left;
+}
+.lb-cols .c-pos { width:36px; }
+.lb-cols .c-name { flex:1; }
+.lb-cols .c-val { flex:0 0 auto; }
 .friend-row { display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:12px; background:var(--cream); margin-bottom:6px; box-shadow:0 2px 0 var(--cream-2); text-align:left; }
 .friend-row .fr-mid { flex:1; min-width:0; }
 .friend-row .fr-name { font-weight:800; font-size:13px; }
@@ -933,12 +1096,16 @@ button:disabled { cursor:default; }
       <div class="toggle on" id="tg-haptic"><div class="knob"></div></div>
     </div>
     <div class="set-row">
+      <div><div class="set-label">Battery saver</div><div class="set-sub">Lower frame rate &amp; simpler motion</div></div>
+      <div class="toggle" id="tg-battery"><div class="knob"></div></div>
+    </div>
+    <div class="set-row">
       <div><div class="set-label">Number format</div><div class="set-sub" id="fmt-sub">Short (1.2K, 3.4M)</div></div>
       <div class="toggle" id="tg-fmt"><div class="knob"></div></div>
     </div>
     <div class="section-head" style="margin-top:14px;">Your parlor</div>
     <div class="stats-grid" id="stats-grid"></div>
-    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">——</b></p>
+    <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Friend code: <b id="settings-friend-code">..</b></p>
     <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;" id="cloud-save-status">Cloud save: checking…</p>
     <p class="tiny-note" style="text-align:left; opacity:0.85; margin:10px 2px 0;">Progress saves on this device. Use cloud backup to move parlors between browsers.</p>
     <div style="margin-top:8px;">
@@ -950,7 +1117,7 @@ button:disabled { cursor:default; }
       <button class="modal-btn secondary" id="btn-rename">Rename parlor</button>
       <button class="txt-btn" id="btn-reset" style="color:var(--pink-deep);">Reset all progress</button>
     </div>
-    <p class="tiny-note">Scoop Stack v1.0 (build 2026.06.25-n) — a cozy idle game prototype. Progress saves automatically to this device.</p>
+    <p class="tiny-note">Scoop Stack v1.0 (build 2026.06.25-n) - a cozy idle game prototype. Progress saves automatically to this device.</p>
     <button class="modal-btn" id="settings-close" style="margin-top:6px;">Done</button>
   </div>
 </div>
@@ -989,27 +1156,38 @@ button:disabled { cursor:default; }
     <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
     <h2>Social</h2>
     <div class="lb-tabs" role="tablist">
-      <button type="button" class="lb-tab on" data-social="board" id="social-tab-board">Board</button>
-      <button type="button" class="lb-tab" data-social="friends" id="social-tab-friends">Friends</button>
-      <button type="button" class="lb-tab" data-social="season" id="social-tab-season">Season</button>
-      <button type="button" class="lb-tab" data-social="clan" id="social-tab-clan">Clan</button>
+      <button type="button" class="lb-tab on" data-social="board" id="social-tab-board">Global</button>
+      <button type="button" class="lb-tab friends" data-social="friends" id="social-tab-friends">Friends</button>
+      <button type="button" class="lb-tab season" data-social="season" id="social-tab-season">Season</button>
+      <button type="button" class="lb-tab clan" data-social="clan" id="social-tab-clan">Clan</button>
     </div>
 
-    <!-- Board / Season rankings -->
+    <!-- Rankings (Global / Season / Clan board / Friends board) -->
     <div id="social-pane-board">
+      <button type="button" class="lb-back" id="lb-back">← Back</button>
+      <div class="lb-head mode-global" id="lb-head">
+        <div class="lb-kicker" id="lb-kicker">Global</div>
+        <div class="lb-title" id="lb-title">Lifetime board</div>
+        <span class="lb-metric" id="lb-metric">Lifetime cones</span>
+      </div>
       <p class="lb-status" id="lb-status"></p>
       <p id="lb-rank"></p>
-      <div id="lb-list" class="lb-list"></div>
+      <div class="lb-cols" id="lb-cols">
+        <span class="c-pos">#</span>
+        <span class="c-name">Parlor</span>
+        <span class="c-val" id="lb-col-val">Cones</span>
+      </div>
+      <div id="lb-list" class="lb-list mode-global"></div>
       <p class="tiny-note" id="lb-note">Live top 100 by cones served. Falls back to local rivals if you're offline.</p>
       <button class="modal-btn pink" id="lb-share">Share my parlor</button>
     </div>
 
     <!-- Friends manage -->
     <div id="social-pane-friends" style="display:none;text-align:left">
-      <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then race them on the Board → Friends rankings (Season tab for cups).</p>
+      <p class="tiny-note" style="margin:0 2px 8px">Share your friend code. Add pals, then open <b>Friends board</b> to race them (separate from Global).</p>
       <div class="ob-field" style="margin-bottom:8px">
         <label>Your friend code</label>
-        <div class="friend-code-pill" id="my-friend-code">——</div>
+        <div class="friend-code-pill" id="my-friend-code">..</div>
       </div>
       <div class="ob-field">
         <label for="friend-code-input">Add by friend code</label>
@@ -1030,7 +1208,7 @@ button:disabled { cursor:default; }
           <input id="clan-create-name" type="text" maxlength="18" placeholder="e.g. Minty Mafia" autocomplete="off" />
         </div>
         <div class="ob-field">
-          <label for="clan-create-tag">Tag <span style="font-weight:600;color:var(--ink-soft)">(optional, 2–5 letters)</span></label>
+          <label for="clan-create-tag">Tag <span style="font-weight:600;color:var(--ink-soft)">(optional, 2-5 letters)</span></label>
           <input id="clan-create-tag" type="text" maxlength="5" placeholder="e.g. MINT" autocomplete="off" style="text-transform:uppercase" />
         </div>
         <button class="modal-btn pink" id="clan-create">Create a clan</button>
@@ -1043,19 +1221,38 @@ button:disabled { cursor:default; }
         <p class="tiny-note" style="text-align:left;margin:10px 2px 0">One clan at a time · Max 20 scoopers</p>
       </div>
       <div id="clan-home" style="display:none;text-align:left">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-          <div>
-            <div style="font-weight:800;font-size:18px;color:var(--pink-text)" id="clan-home-name">—</div>
-            <div class="tiny-note" style="margin:2px 0 0" id="clan-home-meta">—</div>
+        <div id="clan-home-main">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <div>
+              <div style="font-weight:800;font-size:18px;color:var(--pink-text)" id="clan-home-name">..</div>
+              <div class="tiny-note" style="margin:2px 0 0" id="clan-home-meta">..</div>
+            </div>
+            <div class="friend-code-pill" id="clan-home-code">..</div>
           </div>
-          <div class="friend-code-pill" id="clan-home-code">——</div>
+          <div class="stats-grid" id="clan-home-stats" style="margin:10px 0"></div>
+          <div class="section-head">Members</div>
+          <div id="clan-members" class="lb-list"></div>
+          <button class="modal-btn pink" id="clan-open-board" style="background:#0F9B68;box-shadow:0 4px 0 #085538">Team race</button>
+          <button class="modal-btn secondary" id="clan-copy-code">Copy invite code</button>
+          <button class="txt-btn" id="clan-leave" style="color:var(--pink-deep)">Leave clan</button>
         </div>
-        <div class="stats-grid" id="clan-home-stats" style="margin:10px 0"></div>
-        <div class="section-head">Members</div>
-        <div id="clan-members" class="lb-list"></div>
-        <button class="modal-btn pink" id="clan-open-board">Clan board</button>
-        <button class="modal-btn secondary" id="clan-copy-code">Copy invite code</button>
-        <button class="txt-btn" id="clan-leave" style="color:var(--pink-deep)">Leave clan</button>
+        <div class="clan-race" id="clan-race">
+          <button type="button" class="lb-back show" id="clan-race-back">← Back to clan home</button>
+          <div class="clan-race-banner" id="clan-race-banner">
+            <div class="cr-kicker">Team race · not Global</div>
+            <div class="cr-title" id="cr-title">Your clan</div>
+            <p class="cr-sub" id="cr-sub">Who’s carrying the Scoop Cup for your crew?</p>
+            <div class="clan-race-tot">
+              <div>
+                <div class="cr-label">Clan cup total</div>
+                <div class="cr-num" id="cr-total">0</div>
+              </div>
+              <div class="cr-hint" id="cr-hint">Season scoops<br>pooled as a team</div>
+            </div>
+          </div>
+          <div id="clan-race-list"></div>
+          <p class="tiny-note" style="margin:8px 2px 0">This ranks <b>clan mates only</b>. Global is the worldwide lifetime board.</p>
+        </div>
       </div>
     </div>
 
@@ -1093,8 +1290,29 @@ button:disabled { cursor:default; }
   </div>
 </div>
 
+<div class="modal-scrim" id="modal-season-reward">
+  <div class="modal">
+    <div class="big-emoji"><svg class="big-ic" style="color:var(--gold-deep)"><use href="#ic-medal"/></svg></div>
+    <h2 id="sr-title">Scoop Cup complete!</h2>
+    <p id="sr-sub">Your parlor finished the season.</p>
+    <div class="stats-grid" id="sr-stats" style="margin:10px 0 14px"></div>
+    <button class="modal-btn pink" id="sr-claim">Claim rewards</button>
+    <button class="modal-btn secondary" id="sr-later">Later</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script>
+(function () {
+  var h = location.hostname;
+  if (h !== 'localhost' && h !== '127.0.0.1') return;
+  var s = document.createElement('script');
+  s.src = 'js/config.local.js';
+  s.async = false;
+  document.write(s.outerHTML);
+})();
+</script>
 <script src="js/scoop-backend.js"></script>
 <script>
 'use strict';
@@ -1412,9 +1630,91 @@ function renderSeason() {
 }
 
 let SOCIAL_TAB = 'board'; // 'board' | 'friends' | 'season' | 'clan'
-let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' — ranking shown in board pane
+let LB_MODE = 'global'; // 'global' | 'friends' | 'season' | 'clan' - ranking shown in board pane
+let RANKINGS_OVERLAY = false; // true when Friends tab is showing a ranking list
+let CLAN_RACE_OPEN = false; // team race lives inside Clan pane (not Global chrome)
 let CACHED_CLAN = null;
 let CACHED_SEASON = null;
+
+function lbModeMeta(mode) {
+  const m = mode || LB_MODE || 'global';
+  if (m === 'season') {
+    const name = (CACHED_SEASON && CACHED_SEASON.name) || 'Scoop Cup';
+    return {
+      mode: 'season',
+      kicker: 'Season cup',
+      title: name,
+      metric: 'Season cones only',
+      col: 'Cup scoops',
+      unit: 'cup',
+      rankLabel: (rank, n) => rank > 0
+        ? `Your parlor is <b>#${rank}</b> in this Scoop Cup`
+        : (n ? `Top <b>${n}</b> cup parlors` : 'No cup scores yet'),
+    };
+  }
+  if (m === 'clan') {
+    const clan = CACHED_CLAN;
+    const title = clan
+      ? ((clan.tag ? clan.name + ' [' + clan.tag + ']' : clan.name) + ' board')
+      : 'Clan board';
+    return {
+      mode: 'clan',
+      kicker: 'Clan race',
+      title,
+      metric: 'Team Scoop Cup scoops',
+      col: 'Clan scoops',
+      unit: 'clan',
+      rankLabel: (rank, n) => rank > 0
+        ? `You’re <b>#${rank}</b> in your clan`
+        : (n ? `<b>${n}</b> clan mates ranked` : 'No clan scoops yet'),
+    };
+  }
+  if (m === 'friends') {
+    return {
+      mode: 'friends',
+      kicker: 'Friends',
+      title: 'Friends board',
+      metric: 'Lifetime cones · friends only',
+      col: 'Cones',
+      unit: 'cones',
+      rankLabel: (rank, n) => rank > 0
+        ? `You’re <b>#${rank}</b> among friends`
+        : (n ? `<b>${n}</b> friends ranked` : 'Add friends to race'),
+    };
+  }
+  return {
+    mode: 'global',
+    kicker: 'Global',
+    title: 'Lifetime board',
+    metric: 'All-time cones · top 100',
+    col: 'Lifetime',
+    unit: 'cones',
+    rankLabel: (rank, n) => rank > 0
+      ? `Your parlor is <b>#${rank}</b> worldwide`
+      : (n ? `Showing top <b>${n}</b> parlors` : 'No scores yet - sell some cones!'),
+  };
+}
+
+function applyLbChrome(mode) {
+  const meta = lbModeMeta(mode);
+  const head = $('lb-head');
+  const list = $('lb-list');
+  if (head) {
+    head.className = 'lb-head mode-' + meta.mode;
+    const k = $('lb-kicker'); if (k) k.textContent = meta.kicker;
+    const t = $('lb-title'); if (t) t.textContent = meta.title;
+    const m = $('lb-metric'); if (m) m.textContent = meta.metric;
+  }
+  if (list) list.className = 'lb-list mode-' + meta.mode;
+  const col = $('lb-col-val'); if (col) col.textContent = meta.col;
+  const back = $('lb-back');
+  if (back) {
+    const showBack = RANKINGS_OVERLAY && meta.mode === 'friends';
+    back.classList.toggle('show', showBack);
+    back.textContent = '← Back to friends';
+  }
+  return meta;
+}
 
 function lbBoardLocal() {
   const me = { n: (G.parlor || 'Your Parlor'), c: G.stats.cones, me: true };
@@ -1424,23 +1724,18 @@ function lbBoardLocal() {
 }
 
 function paintLeaderboard(board, statusText, noteText) {
+  const meta = applyLbChrome(LB_MODE);
   const rank = board.findIndex(r => r.me) + 1;
   const status = $('lb-status');
   if (status) status.textContent = statusText || '';
   const note = $('lb-note');
   if (note && noteText) note.textContent = noteText;
-  if (rank > 0) {
-    $('lb-rank').innerHTML = `Your parlor is <b>#${rank}</b> of ${board.length}`;
-  } else {
-    $('lb-rank').innerHTML = board.length
-      ? `Showing top <b>${board.length}</b> parlors`
-      : 'No scores yet — sell some cones!';
-  }
+  $('lb-rank').innerHTML = meta.rankLabel(rank, board.length);
   $('lb-list').innerHTML = board.map((r, i) =>
     `<div class="lb-row${r.me ? ' me' : ''}">
        <span class="lb-pos">#${r.rank || (i + 1)}</span>
        <span class="lb-name">${r.me ? r.n + ' (you)' : r.n}${r.role === 'owner' ? ' ★' : ''}</span>
-       <span class="lb-val">${fmt(r.c)}</span>
+       <span class="lb-val">${fmt(r.c)}<small>${meta.unit}</small></span>
      </div>`).join('') || '<p class="tiny-note">Nobody here yet.</p>';
 }
 
@@ -1455,18 +1750,115 @@ function mapLbRows(rows) {
 }
 
 function showSocialPanes() {
-  const board = SOCIAL_TAB === 'board' || SOCIAL_TAB === 'season';
-  const friends = SOCIAL_TAB === 'friends';
-  const clan = SOCIAL_TAB === 'clan';
+  const showRanks = SOCIAL_TAB === 'board' || SOCIAL_TAB === 'season'
+    || (SOCIAL_TAB === 'friends' && RANKINGS_OVERLAY);
+  const showFriendsHome = SOCIAL_TAB === 'friends' && !RANKINGS_OVERLAY;
+  const showClan = SOCIAL_TAB === 'clan';
   const pb = $('social-pane-board');
   const pf = $('social-pane-friends');
   const pc = $('social-pane-clan');
-  if (pb) pb.style.display = board ? 'block' : 'none';
-  if (pf) pf.style.display = friends ? 'block' : 'none';
-  if (pc) pc.style.display = clan ? 'block' : 'none';
+  if (pb) pb.style.display = showRanks ? 'block' : 'none';
+  if (pf) pf.style.display = showFriendsHome ? 'block' : 'none';
+  if (pc) pc.style.display = showClan ? 'block' : 'none';
   document.querySelectorAll('.lb-tab[data-social]').forEach(t => {
-    t.classList.toggle('on', t.getAttribute('data-social') === SOCIAL_TAB);
+    const id = t.getAttribute('data-social');
+    t.classList.toggle('on', id === SOCIAL_TAB);
   });
+  if (showRanks) applyLbChrome(LB_MODE);
+  syncClanRaceVisibility();
+}
+
+function syncClanRaceVisibility() {
+  const main = $('clan-home-main');
+  const race = $('clan-race');
+  if (!main || !race) return;
+  const showRace = SOCIAL_TAB === 'clan' && CLAN_RACE_OPEN;
+  main.style.display = showRace ? 'none' : '';
+  race.classList.toggle('show', showRace);
+}
+
+function paintClanRace(rows, clan) {
+  const list = $('clan-race-list');
+  if (!list) return;
+  const title = clan
+    ? (clan.tag ? clan.name + ' [' + clan.tag + ']' : clan.name)
+    : 'Your clan';
+  const tEl = $('cr-title'); if (tEl) tEl.textContent = title;
+  const total = Number(clan && clan.clan_season_cones) ||
+    (rows || []).reduce((s, r) => s + (Number(r.cones) || 0), 0);
+  const totEl = $('cr-total'); if (totEl) totEl.textContent = fmt(total);
+  const seasonName = (CACHED_SEASON && CACHED_SEASON.name) || 'Scoop Cup';
+  const sub = $('cr-sub');
+  if (sub) {
+    sub.textContent = total > 0
+      ? 'Contribution race for ' + seasonName + ' - bars show share of the clan total.'
+      : 'No cup scoops yet. Stack cones and your crew’s bars will fill.';
+  }
+  const hint = $('cr-hint');
+  if (hint) {
+    const n = (clan && clan.member_count) || (rows && rows.length) || 0;
+    hint.innerHTML = n + ' scoopers<br>in this race';
+  }
+  if (!rows || !rows.length) {
+    list.innerHTML = '<p class="cr-empty">No teammates ranked yet. Invite friends with your clan code!</p>';
+    return;
+  }
+  list.innerHTML = rows.map((r, i) => {
+    const cones = Number(r.cones) || 0;
+    const pct = total > 0 ? Math.max(2, Math.round((cones / total) * 100)) : 0;
+    const name = r.is_me ? (r.parlor_name + ' (you)') : r.parlor_name;
+    const initial = String(r.parlor_name || '?').trim().charAt(0).toUpperCase() || '?';
+    const role = r.role === 'owner'
+      ? '<span class="cr-badge owner">Owner</span>'
+      : (Number(r.rank) === 1 || i === 0 ? '<span class="cr-badge">Top scoop</span>' : '');
+    const top = (Number(r.rank) === 1 || i === 0) ? ' top1' : '';
+    const me = r.is_me ? ' me' : '';
+    return `<div class="cr-row${top}${me}">
+      <div class="cr-av">${initial}</div>
+      <div class="cr-mid">
+        <div class="cr-name">#${r.rank || (i + 1)} ${name}${role}</div>
+        <div class="cr-meta">${pct}% of clan cup · ${r.is_me ? 'your contribution' : 'teammate'}</div>
+      </div>
+      <div class="cr-score">${fmt(cones)}<small>cup scoops</small></div>
+      <div class="cr-bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+async function renderClanRace() {
+  const backend = window.ScoopBackend;
+  syncClanRaceVisibility();
+  if (!backend || !backend.isConfigured()) {
+    paintClanRace([], null);
+    return;
+  }
+  try {
+    const clan = CACHED_CLAN || await backend.getMyClan();
+    CACHED_CLAN = clan;
+    if (!clan) {
+      CLAN_RACE_OPEN = false;
+      syncClanRaceVisibility();
+      toast('Join a clan first', 'pink');
+      return;
+    }
+    CACHED_SEASON = CACHED_SEASON || await backend.getActiveSeason();
+    let rows = await backend.fetchClanLeaderboard(100);
+    if (!rows || !rows.length) {
+      // Fall back to member list from get_my_clan so the race still feels like a roster
+      rows = (clan.members || []).map((m, i) => ({
+        rank: i + 1,
+        parlor_name: m.parlor_name,
+        cones: m.season_cones || 0,
+        is_me: !!m.is_me,
+        role: m.role,
+      })).sort((a, b) => b.cones - a.cones)
+        .map((r, i) => ({ ...r, rank: i + 1 }));
+    }
+    paintClanRace(rows, clan);
+  } catch (e) {
+    console.warn('[clan race]', e);
+    toast('Could not load team race', 'pink');
+  }
 }
 
 async function renderBoardRankings() {
@@ -1492,61 +1884,59 @@ async function renderBoardRankings() {
     let rows = [];
     let status = '';
     let note = '';
-    if (LB_MODE === 'friends') {
-      rows = await backend.fetchFriendsLeaderboard(100);
-      status = rows.length ? 'Friends board (live)' : 'No friends on the board yet';
-      note = 'Accepted friends only · lifetime cones.';
-      if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
-    } else if (LB_MODE === 'season') {
+    if (LB_MODE === 'season') {
       const season = CACHED_SEASON || await backend.getActiveSeason();
       CACHED_SEASON = season;
       rows = await backend.fetchSeasonLeaderboard(100);
       if (!season) {
         status = 'No Scoop Cup right now';
-        note = 'Keep scooping — the next cup will open soon.';
+        note = 'Keep scooping - the next cup will open soon.';
         rows = [];
       } else {
         const leftMs = Math.max(0, new Date(season.ends_at).getTime() - Date.now());
-        status = season.name + ' (live)';
-        note = season.name + ' · ' + fmtTime(leftMs / 1000) + ' left · season cones only';
-        if (!rows.length) status = season.name + ' — be the first on the board!';
+        status = 'Live cup · ' + fmtTime(leftMs / 1000) + ' left';
+        note = 'Season cones only - resets each Scoop Cup (not lifetime Global).';
+        if (!rows.length) status = season.name + ' - be the first on the cup board!';
       }
-    } else if (LB_MODE === 'clan') {
-      rows = await backend.fetchClanLeaderboard(100);
-      const clan = CACHED_CLAN || await backend.getMyClan();
-      CACHED_CLAN = clan;
-      if (!clan) {
-        status = 'Join a Scoop Clan to race as a team';
-        note = 'Open the Clan tab to create or join with a code.';
-        rows = [];
-      } else {
-        status = clan.name + ' clan board (live)';
-        note = 'Clan mates · Scoop Cup cones (lifetime if no season).';
-      }
+    } else if (LB_MODE === 'friends') {
+      rows = await backend.fetchFriendsLeaderboard(100);
+      status = rows.length ? 'Live · friends only' : 'No friends on the board yet';
+      note = 'Accepted friends · lifetime cones (not the worldwide Global board).';
+      if (!rows.length) rows = [{ parlor_name: G.parlor || 'Your Parlor', cones: G.stats.cones, is_me: true, rank: 1 }];
     } else {
       rows = await backend.fetchLeaderboard(100, 'lifetime');
-      status = rows.length ? 'Global top 100 (live)' : 'Live board empty — you\'re early!';
-      note = 'Live top 100 by lifetime cones served.';
+      status = rows.length ? 'Live worldwide top 100' : 'Live board empty - you\'re early!';
+      note = 'Global lifetime cones - different from Clan (team race) and Season (cup) boards.';
     }
     paintLeaderboard(mapLbRows(rows), status, note);
   } catch (e) {
     console.warn('[leaderboard]', e);
-    paintLeaderboard(lbBoardLocal(), 'Could not reach live board — showing local rivals', 'Check your connection / Supabase config.');
+    paintLeaderboard(lbBoardLocal(), 'Could not reach live board - showing local rivals', 'Check your connection / Supabase config.');
   }
 }
 
 async function renderSocial() {
   showSocialPanes();
   if (SOCIAL_TAB === 'board') {
-    if (LB_MODE !== 'friends' && LB_MODE !== 'clan') LB_MODE = 'global';
+    LB_MODE = 'global';
+    RANKINGS_OVERLAY = false;
+    CLAN_RACE_OPEN = false;
     await renderBoardRankings();
   } else if (SOCIAL_TAB === 'season') {
     LB_MODE = 'season';
+    RANKINGS_OVERLAY = false;
+    CLAN_RACE_OPEN = false;
     await renderBoardRankings();
+    if (PENDING_SEASON_REWARD) showSeasonRewardModal(PENDING_SEASON_REWARD);
+    else await checkSeasonRewards({ silent: true });
   } else if (SOCIAL_TAB === 'friends') {
-    await renderFriends();
+    CLAN_RACE_OPEN = false;
+    if (RANKINGS_OVERLAY && LB_MODE === 'friends') await renderBoardRankings();
+    else await renderFriends();
   } else if (SOCIAL_TAB === 'clan') {
-    await renderClan();
+    RANKINGS_OVERLAY = false;
+    if (CLAN_RACE_OPEN) await renderClanRace();
+    else await renderClan();
   }
 }
 
@@ -1560,6 +1950,8 @@ async function renderClan() {
   const backend = window.ScoopBackend;
   const empty = $('clan-empty');
   const home = $('clan-home');
+  CLAN_RACE_OPEN = false;
+  syncClanRaceVisibility();
   if (!backend || !backend.isConfigured()) {
     if (empty) empty.style.display = 'block';
     if (home) home.style.display = 'none';
@@ -1579,18 +1971,22 @@ async function renderClan() {
     $('clan-home-meta').textContent =
       clan.member_count + ' / ' + clan.max_members + ' members · you: ' +
       (clan.my_role === 'owner' ? 'Owner' : 'Member');
-    $('clan-home-code').textContent = clan.invite_code || '——';
+    $('clan-home-code').textContent = clan.invite_code || '..';
     $('clan-home-stats').innerHTML = [
       ['Your season', fmt(clan.my_season_cones || 0)],
       ['Clan season', fmt(clan.clan_season_cones || 0)],
     ].map(r => `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`).join('');
     const members = clan.members || [];
+    const canKick = clan.my_role === 'owner';
     $('clan-members').innerHTML = members.map(m =>
-      `<div class="friend-row">
+      `<div class="friend-row" data-uid="${m.user_id}">
         <div class="fr-mid">
           <div class="fr-name">${m.is_me ? m.parlor_name + ' (you)' : m.parlor_name}${m.role === 'owner' ? ' ★' : ''}</div>
           <div class="fr-meta">${fmt(m.season_cones || 0)} season · ${fmt(m.lifetime_cones || 0)} lifetime</div>
         </div>
+        ${canKick && !m.is_me && m.role !== 'owner'
+          ? '<div class="fr-actions"><button class="fr-btn no" data-act="kick">Kick</button></div>'
+          : ''}
       </div>`
     ).join('') || '<p class="tiny-note">No members yet.</p>';
   } catch (e) {
@@ -1599,8 +1995,69 @@ async function renderClan() {
   }
 }
 
+let PENDING_SEASON_REWARD = null;
+
+async function checkSeasonRewards(opts) {
+  const options = opts || {};
+  const backend = window.ScoopBackend;
+  if (!backend || !backend.isConfigured()) return null;
+  try {
+    const pending = await backend.getPendingSeasonReward();
+    PENDING_SEASON_REWARD = pending;
+    const dot = $('social-dot');
+    const btn = $('btn-social');
+    // Keep friend-request alert if already on; else season reward
+    if (pending) {
+      if (dot) dot.style.display = 'block';
+      if (btn) btn.classList.add('has-alert');
+      if (!options.silent) showSeasonRewardModal(pending);
+    }
+    return pending;
+  } catch (e) {
+    console.warn('[season reward]', e);
+    return null;
+  }
+}
+
+function showSeasonRewardModal(pending) {
+  if (!pending) return;
+  PENDING_SEASON_REWARD = pending;
+  $('sr-title').textContent = (pending.season_name || 'Scoop Cup') + ' complete!';
+  $('sr-sub').textContent = 'Your parlor placed #' + pending.rank + '. Claim your cup rewards.';
+  $('sr-stats').innerHTML = [
+    ['Rank', '#' + pending.rank],
+    ['Stars', '+' + (pending.reward_stars || 0)],
+    ['Coins', '+' + fmt(pending.reward_coins || 0)],
+  ].map(r => `<div class="stat-box"><div class="sl">${r[0]}</div><div class="sv">${r[1]}</div></div>`).join('');
+  openModal('modal-season-reward');
+}
+
+async function claimPendingSeasonReward() {
+  const backend = window.ScoopBackend;
+  const pending = PENDING_SEASON_REWARD;
+  if (!backend || !pending || !pending.season_id) return;
+  try {
+    const claimed = await backend.claimSeasonReward(pending.season_id);
+    const stars = Number(claimed.reward_stars) || 0;
+    const coins = Number(claimed.reward_coins) || 0;
+    G.stars += stars;
+    G.stats.totalStars += stars;
+    G.coins += coins;
+    G.stats.totalCoinsEarned += coins;
+    PENDING_SEASON_REWARD = null;
+    saveGame();
+    bumpCloudScore(true);
+    closeModal('modal-season-reward');
+    fxConfetti();
+    toast('Cup rewards claimed!', 'gold', 'ic-medal');
+    renderAll();
+  } catch (e) {
+    toast((e && e.message) || 'Could not claim rewards', 'pink');
+  }
+}
+
 function refreshFriendCodeUI() {
-  const code = (window.ScoopBackend && ScoopBackend.state.profile && ScoopBackend.state.profile.friend_code) || '——';
+  const code = (window.ScoopBackend && ScoopBackend.state.profile && ScoopBackend.state.profile.friend_code) || '..';
   const a = $('my-friend-code'); if (a) a.textContent = code;
   const b = $('settings-friend-code'); if (b) b.textContent = code;
 }
@@ -1611,17 +2068,18 @@ async function renderFriends() {
   if (!list) return;
   const backend = window.ScoopBackend;
   if (!backend || !backend.isConfigured()) {
-    list.innerHTML = '<p class="tiny-note">Supabase is not configured — friends need a live backend.</p>';
+    list.innerHTML = '<p class="tiny-note">Supabase is not configured - friends need a live backend.</p>';
     return;
   }
   list.innerHTML = '<p class="tiny-note">Loading…</p>';
   try {
     const rows = await backend.listFriends();
     const pendingIn = rows.filter(r => r.status === 'pending' && r.direction === 'incoming');
+    const alertOn = pendingIn.length > 0 || !!PENDING_SEASON_REWARD;
     const dot = $('social-dot');
-    if (dot) dot.style.display = pendingIn.length ? 'block' : 'none';
+    if (dot) dot.style.display = alertOn ? 'block' : 'none';
     const btn = $('btn-social');
-    if (btn) btn.classList.toggle('has-alert', pendingIn.length > 0);
+    if (btn) btn.classList.toggle('has-alert', alertOn);
     if (!rows.length) {
       list.innerHTML = '<p class="tiny-note">No friends yet. Share your code or add someone else\'s.</p>';
       return;
@@ -1660,6 +2118,7 @@ async function backendBootstrap(parlorName) {
     try { CACHED_SEASON = await backend.getActiveSeason(); } catch (e) {}
     try { CACHED_CLAN = await backend.getMyClan(); } catch (e) {}
     renderFriends().catch(() => {});
+    checkSeasonRewards({ silent: false }).catch(() => {});
     refreshCloudSaveStatus();
   } catch (e) {
     console.warn('[ScoopBackend] init failed', e);
@@ -1676,7 +2135,7 @@ function bumpCloudScore(force) {
 }
 
 function cloudSavePayload() {
-  // Snapshot current G; strip nothing essential — same shape as localStorage
+  // Snapshot current G; strip nothing essential - same shape as localStorage
   const blob = JSON.parse(JSON.stringify(G));
   return {
     blob,
@@ -1727,12 +2186,12 @@ async function refreshCloudSaveStatus() {
   try {
     const row = await backend.pullSave();
     if (!row) {
-      el.textContent = 'Cloud save: none yet — tap Backup to cloud';
+      el.textContent = 'Cloud save: none yet - tap Backup to cloud';
       return;
     }
     const when = new Date(row.updated_at || row.last_seen);
     el.textContent = 'Cloud save: ' + when.toLocaleString() + ' · parlor "' +
-      ((row.save_blob && row.save_blob.parlor) || '—') + '"';
+      ((row.save_blob && row.save_blob.parlor) || '..') + '"';
   } catch (e) {
     el.textContent = 'Cloud save: unavailable';
   }
@@ -1967,8 +2426,8 @@ function tourSteps() {
     { el: () => _tab('shop'), before: () => switchTab('shop'), text: 'Spend coins in the <b>Shop</b> on upgrades. Buy the <b>Auto-scooper</b> first so cones sell themselves, even while you’re away.', cta: 'Next' },
     { el: () => _chip('s-cps'), text: 'Once you’ve automated, this shows the <b>coins you earn every second</b>.', cta: 'Next' },
     { el: () => _tab('flavors'), before: () => switchTab('flavors'), text: 'Unlock tastier <b>flavors</b> as you earn. Rarer ones sell for much more.', cta: 'Next' },
-    { el: () => $('btn-daily'), text: 'Tap the <b>gift</b> 🎁 each day for a <b>Daily treat</b> — free coins, boosts, even Stars. Keep your streak going for bigger rewards!', cta: 'Next' },
-    { el: () => _tab('goals'), before: () => switchTab('goals'), text: 'The <b>Goals</b> tab holds achievements and daily quests. Tap <b>Claim</b> on each one you finish — they pay out and permanently boost your income.', cta: 'Next' },
+    { el: () => $('btn-daily'), text: 'Tap the <b>gift</b> 🎁 each day for a <b>Daily treat</b> - free coins, boosts, even Stars. Keep your streak going for bigger rewards!', cta: 'Next' },
+    { el: () => _tab('goals'), before: () => switchTab('goals'), text: 'The <b>Goals</b> tab holds achievements and daily quests. Tap <b>Claim</b> on each one you finish - they pay out and permanently boost your income.', cta: 'Next' },
     { el: () => $('venue'), before: () => switchTab('shop'), text: 'When you’re rich enough, tap here to <b>travel</b> to brand-new worlds with bigger payouts.', cta: 'Next' },
     { el: () => _tab('prestige'), before: () => switchTab('prestige'), text: 'Much later, <b>Franchise</b> lets you reset for permanent <b>Star</b> bonuses that speed up every new run.', cta: 'Next' },
     { center: true, before: () => switchTab('shop'), text: 'That’s the whole loop: <b>tap → sell → upgrade → travel</b>. Have fun! 🍨', cta: 'Start playing' },
@@ -2090,7 +2549,7 @@ function freshState() {
       shopLevelsBought:0, // every 6th shop level is a free ad reward
       playStart: Date.now(),
     },
-    opts: { sound:true, music:true, haptic:true, sciFmt:false, camView:'climb' },
+    opts: { sound:true, music:true, haptic:true, batterySaver:false, sciFmt:false, camView:'climb' },
     parlor: '',
     onboarded: false,
     tourDone: false,
@@ -2132,6 +2591,8 @@ const R = {
   lastTickPerf: performance.now(),
   saveAccum: 0,
   uiAccum: 0,
+  lastDrawPerf: 0,
+  loopOn: false,
 };
 
 /* ============================================================
@@ -2158,8 +2619,8 @@ function scoopBaseValue() {
 }
 function richTipsMult() { return 1 + 0.08 * G.perks.richtips; } // (folded into productionMult; kept for any external ref)
 // Production upgrades (cart, viral, franchise kit, freezer) and the rich-tips perk
-// all feed ONE additive bucket. Combining them additively — rather than multiplying
-// each as its own factor — is what keeps the economy from hyper-inflating: with N
+// all feed ONE additive bucket. Combining them additively - rather than multiplying
+// each as its own factor - is what keeps the economy from hyper-inflating: with N
 // production upgrades the bucket grows linearly, so per-level exponential COST stays
 // ahead of reward instead of N multipliers compounding together.
 function productionMult() {
@@ -2197,7 +2658,7 @@ function placeIntervalMs() {
 }
 function maxCombo() { return 10 + G.upg.combo * 2; }
 function comboValueMult(c) {
-  // Small in-the-moment bonus on the tapped cone (kept modest on purpose — the
+  // Small in-the-moment bonus on the tapped cone (kept modest on purpose - the
   // meaningful reward is now the Combo Rush that fires when the combo ends).
   const per = 1 + G.upg.combo * 0.10;
   return 1 + (c - 1) * 0.06 * per;
@@ -2207,7 +2668,7 @@ function comboValueMult(c) {
    The per-cone combo bonus alone is meaningless once auto-scoopers dominate
    income. So when a combo ENDS, a high combo banks a short "Combo Rush": a
    temporary multiplier on ALL income (passive included), via the boost system.
-   This is what makes tapping pay off at every stage — you see "3× income · 8s"
+   This is what makes tapping pay off at every stage - you see "3× income · 8s"
    tick down and your whole coin rate jumps. "Showmanship" strengthens it. */
 function comboRushFor(peak) {
   // returns { mult, secs } for a combo that peaked at `peak`, or null if too small
@@ -2240,7 +2701,7 @@ function endCombo() {
 function handRate() {
   // scoops/sec from auto-scoopers. `hand` is the linear throughput lever.
   // `speed` gives a DIMINISHING multiplier that approaches a soft ceiling (~+150%,
-  // i.e. ~2.5x max) instead of +8%/level forever — otherwise hand×speed compounds
+  // i.e. ~2.5x max) instead of +8%/level forever - otherwise hand×speed compounds
   // into runaway income. At speed 12 this is ~2.0x (matches the old curve there),
   // but it flattens hard above that so the two upgrades can't accelerate each other.
   const speedMult = 1 + 1.5 * (1 - Math.pow(0.91, G.upg.speed));
@@ -2917,7 +3378,8 @@ function checkAchievements(silent) {
    CANVAS RENDERING
    ============================================================ */
 const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
+const gameCtx = canvas.getContext('2d');
+let ctx = gameCtx; // temporarily swapped when painting the backdrop cache
 let REDUCE_MOTION = false;
 try {
   if (window.matchMedia) {
@@ -2927,16 +3389,60 @@ try {
   }
 } catch (e) { /* matchMedia unavailable */ }
 let CW = 0, CH = 0, DPR = 1;
+let bgCanvas = null, bgCtx = null, bgLastPaint = 0, bgCacheWorld = -1;
+
+/** True when the stage needs smooth animation this frame. */
+function isVisuallyBusy() {
+  if (R.falling || R.shake > 0 || R.goldActive) return true;
+  if (R.particles.length || R.pops.length) return true;
+  if (R.comboShow >= 2 && R.comboTimer > 0) return true;
+  if (R.landWindow > 0) return true;
+  const now = performance.now();
+  for (let i = 0; i < R.stack.length; i++) {
+    const b = R.stack[i].bornAt;
+    if (b && now - b < 280) return true;
+  }
+  // auto-scooper mid-drop cadence - stay smooth while scoops fly in
+  if (handRate() > 0 && R.falling) return true;
+  return false;
+}
+
+function motionFrozen() {
+  return REDUCE_MOTION || !!(G && G.opts && G.opts.batterySaver);
+}
+
+/** Backdrop / wobble clock - frozen or stepped when idle to cut GPU work. */
+function animTimeSec() {
+  if (motionFrozen()) return 0;
+  const ms = performance.now();
+  if (!isVisuallyBusy()) return Math.floor(ms / 200) * 0.2;
+  return ms / 1000;
+}
+
+function ensureBgCache() {
+  if (!bgCanvas) {
+    bgCanvas = document.createElement('canvas');
+    bgCtx = bgCanvas.getContext('2d', { alpha: false });
+  }
+  if (bgCanvas.width !== canvas.width || bgCanvas.height !== canvas.height) {
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    bgLastPaint = 0;
+  }
+}
 
 function resizeCanvas() {
   const stage = document.getElementById('stage');
   const w = stage.clientWidth, h = stage.clientHeight;
-  if (w === CW && h === CH) return;
+  const maxDpr = (G && G.opts && G.opts.batterySaver) ? 1.5 : 2;
+  const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  if (w === CW && h === CH && nextDpr === DPR) return;
   CW = w; CH = h;
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = nextDpr;
   canvas.width = Math.floor(w * DPR);
   canvas.height = Math.floor(h * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bgLastPaint = 0; // force backdrop cache refresh
 }
 
 /* Floating "+coins / lucky" feedback.
@@ -3298,7 +3804,7 @@ function bdGull(x, y, s) {
 
 function drawBackdrop() {
   const w = WORLDS[G.world || 0] || WORLDS[0];
-  const t = REDUCE_MOTION ? 0 : performance.now() / 1000;
+  const t = animTimeSec();
   const H = CH, W = CW, hz = CH * 0.62;
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, w.sky[0]); g.addColorStop(0.55, w.sky[1] || w.sky[0]); g.addColorStop(1, w.sky[2] || w.sky[1] || w.sky[0]);
@@ -3406,11 +3912,30 @@ function drawBackdrop() {
   }
 }
 
+function blitBackdrop(now) {
+  ensureBgCache();
+  const world = G.world || 0;
+  const saver = motionFrozen();
+  const busy = isVisuallyBusy();
+  // Animated backdrops are expensive; refresh far less often than the scoop layer.
+  const interval = saver ? 400 : (busy ? 120 : 220);
+  if (world !== bgCacheWorld) { bgCacheWorld = world; bgLastPaint = 0; }
+  if (!bgLastPaint || now - bgLastPaint >= interval) {
+    bgLastPaint = now;
+    ctx = bgCtx;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawBackdrop();
+    ctx = gameCtx;
+  }
+  gameCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  gameCtx.drawImage(bgCanvas, 0, 0, CW, CH);
+}
+
 function render() {
   resizeCanvas();
-  ctx.clearRect(0, 0, CW, CH);
+  ctx = gameCtx;
   updateStackHud();
-  drawBackdrop();
+  blitBackdrop(performance.now());
 
   let ox = 0, oy = 0;
   if (R.shake > 0) {
@@ -3432,8 +3957,8 @@ function render() {
   if (fitMode) {
     const targetScale = computeFit();
     if (R.camScale === undefined) R.camScale = targetScale;
-    else R.camScale += (targetScale - R.camScale) * (REDUCE_MOTION ? 1 : 0.12);
-    R.camY += (0 - R.camY) * (REDUCE_MOTION ? 1 : 0.12);   // ease any climb offset back to 0
+    else R.camScale += (targetScale - R.camScale) * (motionFrozen() ? 1 : 0.12);
+    R.camY += (0 - R.camY) * (motionFrozen() ? 1 : 0.12);   // ease any climb offset back to 0
     // anchor the zoom at the cone's base centre (cx, tip) so the tower scales in
     // place and stays horizontally centred instead of drifting toward x=0
     const tip = coneTipY();
@@ -3443,8 +3968,8 @@ function render() {
   } else {
     const targetCamY = computeCamY();
     if (R.camY === undefined) R.camY = targetCamY;
-    else R.camY += (targetCamY - R.camY) * (REDUCE_MOTION ? 1 : 0.12);
-    R.camScale += (1 - R.camScale) * (REDUCE_MOTION ? 1 : 0.12);  // ease zoom back to 1
+    else R.camY += (targetCamY - R.camY) * (motionFrozen() ? 1 : 0.12);
+    R.camScale += (1 - R.camScale) * (motionFrozen() ? 1 : 0.12);  // ease zoom back to 1
     ctx.translate(0, R.camY);
   }
 
@@ -3458,8 +3983,8 @@ function render() {
 
   // stacked scoops (bottom -> top), slight wobble near the top
   const n = R.stack.length;
-  const wobbleAmp = REDUCE_MOTION ? 0 : Math.min(n * 0.4, 4);
-  const t = performance.now() / 600;
+  const wobbleAmp = motionFrozen() ? 0 : Math.min(n * 0.4, 4);
+  const t = motionFrozen() ? 0 : animTimeSec() * (1000 / 600);
   for (let i = 0; i < n; i++) {
     const cy = coneTopY() - coneSeat() - i * scoopGap();
     const sway = (i / Math.max(1,n)) * wobbleAmp * Math.sin(t + i*0.5);
@@ -3476,7 +4001,7 @@ function render() {
   // falling scoop: stretch vertically with speed
   if (R.falling) {
     const vy = R.falling.vy || 0;
-    const stretch = REDUCE_MOTION ? 0 : Math.min(0.28, Math.max(0, vy * 0.016));
+    const stretch = motionFrozen() ? 0 : Math.min(0.28, Math.max(0, vy * 0.016));
     drawScoop(cx, R.falling.y, R.falling.flavorIdx, 1 - stretch * 0.6, 1 + stretch);
   }
 
@@ -3557,70 +4082,75 @@ function render() {
 /* ============================================================
    MAIN LOOP
    ============================================================ */
-function tick(now) {
-  const dt = Math.min(100, now - R.lastTickPerf); // clamp dt (tab switches)
-  R.lastTickPerf = now;
-
-  if (!R.paused) {
-    // auto-scooper drops scoops on its own (only after "Auto-scooper" is bought)
-    const hr = handRate();
-    R.lastPlace += dt;
-    if (hr > 0 && !R.falling && R.lastPlace >= Math.max(150, 1000 / Math.min(hr, 6))) {
-      spawnFalling();
-      R.lastPlace = 0;
-    }
-    // gravity for the falling scoop (faster with the speed upgrade)
-    if (R.falling) {
-      R.falling.vy += (0.6 + 0.05 * G.upg.speed) * (dt / 16.7);
-      R.falling.y += R.falling.vy * (dt / 16.7);
-      const targetY = coneTopY() - coneSeat() - R.stack.length * scoopGap();
-      if (R.falling.y >= targetY) {
-        R.falling.y = targetY;
-        landScoop();
-      }
-    }
-    // combo / land windows
-    if (R.landWindow > 0) R.landWindow -= dt / 16.7;
-    if (R.comboTimer > 0) {
-      R.comboTimer -= dt / 16.7;
-      if (R.comboTimer <= 0) { endCombo(); }
-    }
-    // high auto-scooper rates beyond the visible cadence pop straight onto the stack
-    if (hr > 6) {
-      R.handAccum += (hr - 6) * (dt / 1000);
-      let guard = 0;
-      while (R.handAccum >= 1 && guard < 5000) {
-        R.handAccum -= 1;
-        onAutoScoop();
-        guard++;
-      }
-      // cap visual stack height so giant auto-rates don't draw 1000 scoops
-      if (R.stack.length > scoopsPerCone()) {
-        R.stack = R.stack.slice(-scoopsPerCone());
-      }
-    }
-    // golden scoop scheduling
-    if (G.pendingGold > 0 && !R.goldActive) {
-      R.goldTimer -= dt;
-      if (R.goldTimer <= 0) { G.pendingGold--; trySpawnGold(); }
-    } else if (!R.goldActive) {
-      R.goldTimer -= dt;
-      if (R.goldTimer <= 0) trySpawnGold();
-    }
-    if (R.goldActive) {
-      R.goldLife -= dt;
-      if (R.goldLife <= 0) hideGold();
-    }
-    // boost expiry
-    if (G.boost.until && Date.now() > G.boost.until) {
-      G.boost.until = 0; G.boost.mult = 1; G.boost.label = '';
-      updateBoostBanner();
+function simulate(dt) {
+  if (R.paused) return;
+  const hr = handRate();
+  R.lastPlace += dt;
+  if (hr > 0 && !R.falling && R.lastPlace >= Math.max(150, 1000 / Math.min(hr, 6))) {
+    spawnFalling();
+    R.lastPlace = 0;
+  }
+  if (R.falling) {
+    R.falling.vy += (0.6 + 0.05 * G.upg.speed) * (dt / 16.7);
+    R.falling.y += R.falling.vy * (dt / 16.7);
+    const targetY = coneTopY() - coneSeat() - R.stack.length * scoopGap();
+    if (R.falling.y >= targetY) {
+      R.falling.y = targetY;
+      landScoop();
     }
   }
+  if (R.landWindow > 0) R.landWindow -= dt / 16.7;
+  if (R.comboTimer > 0) {
+    R.comboTimer -= dt / 16.7;
+    if (R.comboTimer <= 0) { endCombo(); }
+  }
+  if (hr > 6) {
+    R.handAccum += (hr - 6) * (dt / 1000);
+    let guard = 0;
+    // Cap work per frame - was 5000 and could melt phones at high rates
+    const maxSteps = Math.min(120, 24 + Math.ceil(dt / 4));
+    while (R.handAccum >= 1 && guard < maxSteps) {
+      R.handAccum -= 1;
+      onAutoScoop();
+      guard++;
+    }
+    if (R.stack.length > scoopsPerCone()) {
+      R.stack = R.stack.slice(-scoopsPerCone());
+    }
+  }
+  if (G.pendingGold > 0 && !R.goldActive) {
+    R.goldTimer -= dt;
+    if (R.goldTimer <= 0) { G.pendingGold--; trySpawnGold(); }
+  } else if (!R.goldActive) {
+    R.goldTimer -= dt;
+    if (R.goldTimer <= 0) trySpawnGold();
+  }
+  if (R.goldActive) {
+    R.goldLife -= dt;
+    if (R.goldLife <= 0) hideGold();
+  }
+  if (G.boost.until && Date.now() > G.boost.until) {
+    G.boost.until = 0; G.boost.mult = 1; G.boost.label = '';
+    updateBoostBanner();
+  }
+}
 
-  render();
+function frameBudgetMs() {
+  const saver = G.opts.batterySaver;
+  if (isVisuallyBusy()) return saver ? 33 : 0; // ~30fps or uncapped
+  return saver ? 120 : 80;                     // ~8-12fps when settled
+}
 
-  // periodic UI refresh (4x/sec) and autosave (every 8s)
+function tick(now) {
+  if (document.hidden) {
+    R.loopOn = false;
+    return;
+  }
+  const dt = Math.min(100, now - R.lastTickPerf);
+  R.lastTickPerf = now;
+
+  simulate(dt);
+
   R.uiAccum += dt;
   if (R.uiAccum >= 250) {
     R.uiAccum = 0;
@@ -3631,7 +4161,59 @@ function tick(now) {
   R.saveAccum += dt;
   if (R.saveAccum >= 8000) { R.saveAccum = 0; saveGame(); }
 
+  const budget = frameBudgetMs();
+  if (!R.lastDrawPerf || now - R.lastDrawPerf >= budget) {
+    R.lastDrawPerf = now;
+    render();
+  }
+
+  R.loopOn = true;
   requestAnimationFrame(tick);
+}
+
+function startGameLoop() {
+  if (R.loopOn || document.hidden) return;
+  R.lastTickPerf = performance.now();
+  R.loopOn = true;
+  requestAnimationFrame(tick);
+}
+
+let boostBannerIv = null;
+
+function pauseForBackground() {
+  R.loopOn = false;
+  saveGame();
+  if (AC && AC.state === 'running') {
+    try { AC.suspend(); } catch (e) {}
+  }
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if (boostBannerIv) { clearInterval(boostBannerIv); boostBannerIv = null; }
+}
+
+function resumeFromBackground() {
+  const now = performance.now();
+  const elapsed = Math.max(0, now - R.lastTickPerf);
+  R.lastTickPerf = now;
+  let left = Math.min(elapsed, 4000);
+  while (left > 0) {
+    const step = Math.min(100, left);
+    simulate(step);
+    left -= step;
+  }
+  if (AC && AC.state === 'suspended' && _audioUnlocked) {
+    try { AC.resume(); } catch (e) {}
+  }
+  if (G.opts.music && _audioUnlocked) {
+    if (musicState.playing) {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = setInterval(musicLoop, 200);
+    } else {
+      startMusic();
+    }
+  }
+  if (!boostBannerIv) boostBannerIv = setInterval(updateBoostBanner, 1000);
+  bgLastPaint = 0;
+  startGameLoop();
 }
 
 /* ============================================================
@@ -3819,7 +4401,7 @@ function startMusic() {
     musicState.beat = 0;
     musicState.nextTime = a.currentTime + 0.1;
     if (musicTimer) clearInterval(musicTimer);
-    musicTimer = setInterval(musicLoop, 60);
+    musicTimer = setInterval(musicLoop, 200);
   }
   MUS_BUS.gain.cancelScheduledValues(a.currentTime);
   MUS_BUS.gain.setValueAtTime(MUS_BUS.gain.value, a.currentTime);
@@ -3857,9 +4439,10 @@ const fxCtx = fxCanvas.getContext('2d');
 let fxParticles = [];
 let fxRunning = false;
 function fxResize() {
-  fxCanvas.width = window.innerWidth * (window.devicePixelRatio||1);
-  fxCanvas.height = window.innerHeight * (window.devicePixelRatio||1);
-  fxCtx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  const dpr = Math.min(window.devicePixelRatio || 1, (G && G.opts && G.opts.batterySaver) ? 1.5 : 2);
+  fxCanvas.width = window.innerWidth * dpr;
+  fxCanvas.height = window.innerHeight * dpr;
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 const FX_COLORS = ['#F7B3C2','#A8E6CF','#F6C544','#E76A8B','#6BB6E0','#9B6FD4'];
 function fxConfetti() { fxBurst(window.innerWidth/2, window.innerHeight*0.4, 80); }
@@ -4483,6 +5066,8 @@ function wire() {
     if (ac() && ac().state === 'suspended') ac().resume();
     const p = pointerPos(e, stage);
     tapStage(p.x, p.y);
+    R.lastDrawPerf = 0; // draw on next RAF even if we were idle-throttled
+    if (!R.loopOn) startGameLoop();
   };
   stage.addEventListener('pointerdown', onTap);
 
@@ -4550,20 +5135,37 @@ function wire() {
 
   // settings
   $('btn-settings').addEventListener('click', () => { renderStats(); openModal('modal-settings'); });
-  // Social hub (Board / Friends / Season / Clan) — single top icon for mobile space
+  // Social hub (Board / Friends / Season / Clan) - single top icon for mobile space
   $('btn-social').addEventListener('click', () => {
     SOCIAL_TAB = 'board';
     LB_MODE = 'global';
+    RANKINGS_OVERLAY = false;
+    CLAN_RACE_OPEN = false;
     renderSocial();
     openModal('modal-social');
   });
   $('social-close').addEventListener('click', () => closeModal('modal-social'));
   $('lb-share').addEventListener('click', makeShareCard);
+  $('lb-back').addEventListener('click', () => {
+    RANKINGS_OVERLAY = false;
+    if (SOCIAL_TAB === 'friends') LB_MODE = 'global';
+    renderSocial();
+  });
+  const clanRaceBack = $('clan-race-back');
+  if (clanRaceBack) {
+    clanRaceBack.addEventListener('click', () => {
+      CLAN_RACE_OPEN = false;
+      renderSocial();
+    });
+  }
   document.querySelectorAll('.lb-tab[data-social]').forEach(tab => {
     tab.addEventListener('click', () => {
       SOCIAL_TAB = tab.getAttribute('data-social') || 'board';
+      RANKINGS_OVERLAY = false;
+      CLAN_RACE_OPEN = false;
       if (SOCIAL_TAB === 'board') LB_MODE = 'global';
       if (SOCIAL_TAB === 'season') LB_MODE = 'season';
+      if (SOCIAL_TAB === 'friends' || SOCIAL_TAB === 'clan') LB_MODE = 'global';
       renderSocial();
     });
   });
@@ -4595,18 +5197,21 @@ function wire() {
   });
   $('clan-copy-code').addEventListener('click', () => {
     const code = ($('clan-home-code') && $('clan-home-code').textContent || '').trim();
-    if (!code || code === '——') return;
+    if (!code || code === '..') return;
     try { navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {}
     toast('Invite code copied', 'mint');
   });
   $('clan-open-board').addEventListener('click', () => {
-    SOCIAL_TAB = 'board';
-    LB_MODE = 'clan';
+    SOCIAL_TAB = 'clan';
+    CLAN_RACE_OPEN = true;
+    RANKINGS_OVERLAY = false;
     renderSocial();
   });
   $('friends-open-board').addEventListener('click', () => {
-    SOCIAL_TAB = 'board';
+    SOCIAL_TAB = 'friends';
     LB_MODE = 'friends';
+    RANKINGS_OVERLAY = true;
+    CLAN_RACE_OPEN = false;
     renderSocial();
   });
   $('clan-leave').addEventListener('click', () => {
@@ -4625,6 +5230,30 @@ function wire() {
       }
     });
   });
+  $('clan-members').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act="kick"]');
+    if (!btn) return;
+    const row = btn.closest('[data-uid]');
+    if (!row) return;
+    const uid = row.getAttribute('data-uid');
+    const nameEl = row.querySelector('.fr-name');
+    const name = (nameEl && nameEl.textContent) || 'this parlor';
+    genericModal('ic-franchise', 'Kick parlor?', 'Remove ' + name + ' from your Scoop Clan?', {
+      cancel: true, okText: 'Kick',
+      onOk: async () => {
+        try {
+          await ScoopBackend.kickClanMember(uid);
+          closeModal('modal-generic');
+          toast('Kicked from clan', 'gold');
+          renderClan();
+        } catch (err) {
+          toast((err && err.message) || 'Could not kick', 'pink');
+        }
+      }
+    });
+  });
+  $('sr-claim').addEventListener('click', () => { claimPendingSeasonReward(); });
+  $('sr-later').addEventListener('click', () => closeModal('modal-season-reward'));
   $('friend-add').addEventListener('click', async () => {
     const input = $('friend-code-input');
     const code = (input && input.value || '').trim();
@@ -4678,6 +5307,12 @@ function wire() {
   bindToggle('tg-music', 'music');
   $('tg-music').addEventListener('click', () => setMusic(G.opts.music));
   bindToggle('tg-haptic', 'haptic');
+  bindToggle('tg-battery', 'batterySaver');
+  $('tg-battery').addEventListener('click', () => {
+    bgLastPaint = 0;
+    resizeCanvas();
+    fxResize();
+  });
   $('tg-fmt').addEventListener('click', () => {
     G.opts.sciFmt = !G.opts.sciFmt;
     $('tg-fmt').classList.toggle('on', G.opts.sciFmt);
@@ -4744,18 +5379,19 @@ function wire() {
   // close modals by tapping scrim
   document.querySelectorAll('.modal-scrim').forEach(scrim => {
     scrim.addEventListener('click', (e) => {
-      if (e.target === scrim && scrim.id !== 'modal-offline' && scrim.id !== 'modal-prestige-confirm' && scrim.id !== 'modal-onboard') {
+      if (e.target === scrim && scrim.id !== 'modal-offline' && scrim.id !== 'modal-prestige-confirm' && scrim.id !== 'modal-onboard' && scrim.id !== 'modal-season-reward') {
         closeModal(scrim.id);
       }
     });
   });
 
-  // save on hide/unload
+  // save / pause when backgrounded so phones aren't rendering 60fps into a pocket
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) saveGame();
+    if (document.hidden) pauseForBackground();
+    else resumeFromBackground();
   });
   window.addEventListener('beforeunload', saveGame);
-  window.addEventListener('resize', () => { resizeCanvas(); fxResize(); });
+  window.addEventListener('resize', () => { resizeCanvas(); fxResize(); bgLastPaint = 0; });
 }
 
 function bindToggle(elId, optKey) {
@@ -4814,6 +5450,7 @@ async function init() {
   // sync settings toggles
   $('tg-fmt').classList.toggle('on', G.opts.sciFmt);
   $('fmt-sub').textContent = G.opts.sciFmt ? 'Scientific (1.2e6)' : 'Short (1.2K, 3.4M)';
+  $('tg-battery').classList.toggle('on', !!G.opts.batterySaver);
   applyCamView();
 
   wire();
@@ -4858,10 +5495,10 @@ async function init() {
 
   // start loop
   R.lastTickPerf = performance.now();
-  requestAnimationFrame(tick);
+  startGameLoop();
 
   // periodic boost banner countdown
-  setInterval(updateBoostBanner, 1000);
+  boostBannerIv = setInterval(updateBoostBanner, 1000);
 
   // mark any already-earned achievements as done WITHOUT firing toasts/sounds
   checkAchievements(true);

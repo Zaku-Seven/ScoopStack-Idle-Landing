@@ -75,7 +75,16 @@
   async function upsertProfile(parlorName) {
     const sb = getClient();
     await ensureSession();
-    const name = String(parlorName || 'New Parlor').trim().slice(0, 22) || 'New Parlor';
+    let name = String(parlorName || 'New Parlor').trim().slice(0, 22) || 'New Parlor';
+    if (global.ScoopNameFilter) {
+      const check = ScoopNameFilter.validate(name, { max: 22, label: 'parlor name' });
+      if (!check.ok) {
+        const err = new Error(check.message || 'Please pick a friendlier parlor name.');
+        err.code = 'unclean_name';
+        throw err;
+      }
+      name = check.name;
+    }
     // Trigger may have created a row; update parlor name
     let profile = await refreshProfile();
     if (!profile) {
@@ -215,8 +224,23 @@
   async function createClan(name, tag) {
     const sb = getClient();
     await ensureSession();
+    let cleanName = String(name || '').trim();
+    if (global.ScoopNameFilter) {
+      const check = ScoopNameFilter.validate(cleanName, { max: 18, label: 'clan name' });
+      if (!check.ok) {
+        const err = new Error(check.message || 'Please pick a friendlier clan name.');
+        err.code = 'unclean_name';
+        throw err;
+      }
+      cleanName = check.name;
+      if (tag && !ScoopNameFilter.isClean(tag)) {
+        const err = new Error('Please pick a friendlier clan tag.');
+        err.code = 'unclean_name';
+        throw err;
+      }
+    }
     const { data, error } = await sb.rpc('create_clan', {
-      p_name: String(name || '').trim(),
+      p_name: cleanName,
       p_tag: tag ? String(tag).trim().toUpperCase() : null,
     });
     if (error) throw error;

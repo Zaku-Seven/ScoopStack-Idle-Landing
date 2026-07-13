@@ -58,6 +58,13 @@ Every **6th** shop upgrade level is free after a rewarded ad (`G.stats.shopLevel
 Paid bulk buys stop just before the free slot so it is never skipped. `watchRewardedAd()` is a
 simulated placeholder — swap for a real ad SDK later.
 
+### Name filter
+
+Parlor and clan names go through `js/name-filter.js` (client) and matching SQL
+(`is_clean_display_name`) on write. Existing blocked names: run
+`select public.scrub_unclean_parlor_names();` once on hosted Supabase (see `HOSTED.md`).
+Affected players are prompted to rename on next launch.
+
 ### Gotchas
 
 - `play.html` references `manifest.webmanifest` and `icons/apple-touch-icon.png`, which do

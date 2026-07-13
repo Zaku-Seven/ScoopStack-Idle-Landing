@@ -1146,6 +1146,7 @@ button:disabled { cursor:default; }
       <label for="ob-name">Name your parlor</label>
       <input id="ob-name" type="text" maxlength="22" placeholder="e.g. Sweet Peaks Creamery" />
       <div id="ob-name-hint" style="display:none; font-size:11.5px; font-weight:700; color:var(--pink-deep); margin:6px 2px 0;">Please name your parlor to start.</div>
+      <p class="tiny-note" style="text-align:left;margin:8px 2px 0;opacity:0.9">Keep it friendly - parlor names are public on boards.</p>
     </div>
     <button class="modal-btn pink" id="ob-start">Start scooping!</button>
   </div>
@@ -1313,6 +1314,7 @@ button:disabled { cursor:default; }
   document.write(s.outerHTML);
 })();
 </script>
+<script src="js/name-filter.js"></script>
 <script src="js/scoop-backend.js"></script>
 <script>
 'use strict';
@@ -2111,7 +2113,14 @@ async function backendBootstrap(parlorName) {
   const backend = window.ScoopBackend;
   if (!backend || !backend.isConfigured()) return;
   try {
-    await backend.init(parlorName || G.parlor || 'New Parlor');
+    const candidate = parlorName || G.parlor || 'New Parlor';
+    if (window.ScoopNameFilter && !ScoopNameFilter.isClean(candidate)) {
+      // Don't push a blocked name; session + boards still load, rename prompt follows.
+      await backend.ensureSession();
+      try { await backend.refreshProfile(); } catch (e) {}
+    } else {
+      await backend.init(candidate);
+    }
     refreshFriendCodeUI();
     backend.queueScoreSync(() => ({ cones: G.stats.cones, stars: G.stars || 0 }), { force: true, delayMs: 400 });
     await reconcileCloudSave({ silent: false });
@@ -2377,33 +2386,66 @@ function makeShareCard() {
  }
 }
 
-function startOnboarding() {
-  const inp = $('ob-name'); if (inp) inp.value = G.parlor || '';
+function showObNameHint(msg) {
+  const hint = $('ob-name-hint');
+  if (hint) {
+    hint.textContent = msg || 'Please name your parlor to start.';
+    hint.style.display = 'block';
+  }
+}
+
+function startOnboarding(opts) {
+  const force = !!(opts && opts.forceClean);
+  const inp = $('ob-name');
+  if (inp) {
+    // Don't prefill a blocked name when forcing a cleanup rename.
+    const cur = G.parlor || '';
+    const dirty = window.ScoopNameFilter && !ScoopNameFilter.isClean(cur);
+    inp.value = (force && dirty) ? '' : cur;
+  }
+  const title = document.querySelector('#modal-onboard h2');
+  if (title) title.textContent = force ? 'Pick a friendlier name' : 'Welcome!';
+  if (force) {
+    showObNameHint('That parlor name is not allowed. Please choose a new age-friendly name.');
+  }
   openModal('modal-onboard');
   setTimeout(() => { if (inp) inp.focus(); }, 80);
 }
 function finishOnboarding() {
   const inp = $('ob-name');
-  const v = ((inp && inp.value) || '').trim().slice(0, 22);
-  if (!v) {
-    // require a name: highlight the field, nudge, and don't proceed
+  const raw = (inp && inp.value) || '';
+  const check = (window.ScoopNameFilter && ScoopNameFilter.validate)
+    ? ScoopNameFilter.validate(raw, { max: 22, label: 'parlor name' })
+    : { ok: !!String(raw).trim(), name: String(raw).trim().slice(0, 22), message: 'Please name your parlor to start.' };
+  if (!check.ok) {
     if (inp) {
       inp.classList.add('ob-invalid');
       inp.focus();
-      try { inp.reportValidity && inp.setCustomValidity(''); } catch (e) {}
     }
-    const hint = $('ob-name-hint');
-    if (hint) hint.style.display = 'block';
+    showObNameHint(check.message || 'Please name your parlor to start.');
     haptic(12);
     return;
   }
+  const v = check.name;
   G.parlor = v;
   G.onboarded = true;
+  G.nameCleaned = true;
   updateVenueBanner();
   closeModal('modal-onboard');
+  const title = document.querySelector('#modal-onboard h2');
+  if (title) title.textContent = 'Welcome to Scoop Stack!';
   saveGame();
   backendBootstrap(v);
   setTimeout(() => { if (!G.tourDone) startTour(); }, 300);
+}
+
+/** Existing saves / cloud profiles with blocked names must rename before playing. */
+function enforceCleanParlorName() {
+  if (!window.ScoopNameFilter) return false;
+  const name = G.parlor || '';
+  if (!name || ScoopNameFilter.isClean(name)) return false;
+  startOnboarding({ forceClean: true });
+  return true;
 }
 
 /* ===================== INTERACTIVE GUIDED TOUR ===================== */
@@ -5170,11 +5212,18 @@ function wire() {
     });
   });
   $('clan-create').addEventListener('click', async () => {
-    const name = ($('clan-create-name') && $('clan-create-name').value || '').trim();
+    const rawName = ($('clan-create-name') && $('clan-create-name').value || '');
     const tag = ($('clan-create-tag') && $('clan-create-tag').value || '').trim();
-    if (!name) { toast('Name your clan', 'pink'); return; }
+    const nameCheck = (window.ScoopNameFilter && ScoopNameFilter.validate)
+      ? ScoopNameFilter.validate(rawName, { max: 18, label: 'clan name' })
+      : { ok: !!String(rawName).trim(), name: String(rawName).trim().slice(0, 18) };
+    if (!nameCheck.ok) { toast(nameCheck.message || 'Name your clan', 'pink'); return; }
+    if (tag && window.ScoopNameFilter && !ScoopNameFilter.isClean(tag)) {
+      toast('Please pick a friendlier clan tag.', 'pink');
+      return;
+    }
     try {
-      await ScoopBackend.createClan(name, tag || null);
+      await ScoopBackend.createClan(nameCheck.name, tag || null);
       toast('Clan minted!', 'mint', 'ic-franchise');
       if ($('clan-create-name')) $('clan-create-name').value = '';
       if ($('clan-create-tag')) $('clan-create-tag').value = '';
@@ -5482,6 +5531,11 @@ async function init() {
     if (backendReady) {
       ScoopBackend.ensureSession().catch(e => console.warn('[ScoopBackend]', e));
     }
+  }
+
+  // Age-friendly rename gate for preexisting blocked parlor names (after cloud reconcile)
+  if (had && G.onboarded) {
+    enforceCleanParlorName();
   }
 
   // daily quests + alert dot

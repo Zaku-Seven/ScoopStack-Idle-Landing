@@ -32,6 +32,21 @@ The game signs players in anonymously for friend codes / boards / clans.
 Open https://zaku-seven.github.io/ScoopStack-Idle-Landing/play.html  
 Social hub should load a live board (not “Supabase not configured”).
 
+### 4. Name filter (age-friendly)
+
+After the game ships the name-filter update, run the migration
+`supabase/migrations/20260713050000_name_profanity_filter.sql` in the SQL Editor
+(or `supabase db push`).
+
+Then scrub any preexisting blocked parlor names once:
+
+```sql
+select public.scrub_unclean_parlor_names();
+```
+
+That renames blocked profiles to **Friendly Parlor**. Those players get a rename
+prompt next time they open the game.
+
 ## Local Docker vs production
 
 | File | Purpose |

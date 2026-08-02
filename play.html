@@ -1359,22 +1359,34 @@ function fmtTime(sec) {
    multiplier that applies when this flavor is the "house" flavor.
    Rarer flavors are worth dramatically more. */
 const FLAVORS = [
-  // NOTE: `at` now holds a LIFETIME-COINS threshold (flavors unlock on coins earned).
-  { id:'vanilla',   name:'Vanilla',        top:'#FBEFD2', bot:'#E9D4A0', at:0,              rarity:'common', mult:1.00, emoji:'🍦' },
-  { id:'strawberry',name:'Strawberry',     top:'#F8B6CC', bot:'#E76A8B', at:1500,           rarity:'common', mult:1.12, emoji:'🍓' },
-  { id:'mint',      name:'Mint Chip',      top:'#B6EBD6', bot:'#4BBF94', at:20000,          rarity:'common', mult:1.25, emoji:'🌿' },
-  { id:'choco',     name:'Chocolate',      top:'#A9764C', bot:'#6B4A2E', at:200000,         rarity:'rare',   mult:1.40, emoji:'🍫' },
-  { id:'blueberry', name:'Blueberry',      top:'#AFC9F5', bot:'#5577CC', at:2000000,        rarity:'rare',   mult:1.60, emoji:'🫐' },
-  { id:'mango',     name:'Mango Tango',    top:'#FBD173', bot:'#EF9F27', at:20000000,       rarity:'rare',   mult:1.85, emoji:'🥭' },
-  { id:'bubblegum', name:'Bubblegum',      top:'#F7BEE7', bot:'#D964C0', at:120000000,      rarity:'epic',   mult:2.10, emoji:'🫧' },
-  { id:'matcha',    name:'Matcha Swirl',   top:'#CBE0A0', bot:'#7FA63B', at:700000000,      rarity:'epic',   mult:2.40, emoji:'🍵' },
-  { id:'rockyroad', name:'Rocky Road',     top:'#B8A48E', bot:'#5F4A3A', at:5000000000,     rarity:'epic',   mult:2.75, emoji:'🪨' },
-  { id:'rainbow',   name:'Rainbow Sherbet',top:'#F6C2D3', bot:'#9B6FD4', at:50000000000,    rarity:'epic',   mult:3.15, emoji:'🌈' },
-  { id:'galaxy',    name:'Galaxy Swirl',   top:'#C7B6F0', bot:'#4A3A8A', at:400000000000,   rarity:'legend', mult:3.60, emoji:'🌌' },
-  { id:'gold',      name:'Gold Leaf',      top:'#FBE08A', bot:'#D99E1F', at:2000000000000,  rarity:'legend', mult:4.10, emoji:'✨' },
-  { id:'celestial', name:'Celestial Cream',top:'#D7F0FF', bot:'#6BB6E0', at:6000000000000,  rarity:'legend', mult:4.70, emoji:'☁️' },
-  { id:'dragon',    name:'Dragonfruit',    top:'#FF9EC4', bot:'#C81E6B', at:14000000000000, rarity:'legend', mult:5.40, emoji:'🐉' },
-  { id:'eternal',   name:'Eternal Sundae', top:'#FFE7B0', bot:'#E0A030', at:28000000000000, rarity:'legend', mult:6.20, emoji:'👑' },
+  // NOTE: `at` = lifetime coins earned. Append new flavors at the end so old saves keep order.
+  { id:'vanilla',   name:'Vanilla',         top:'#FBEFD2', bot:'#E9D4A0', at:0,               rarity:'common', mult:1.00, emoji:'🍦' },
+  { id:'strawberry',name:'Strawberry',      top:'#F8B6CC', bot:'#E76A8B', at:1500,            rarity:'common', mult:1.12, emoji:'🍓' },
+  { id:'mint',      name:'Mint Chip',       top:'#B6EBD6', bot:'#4BBF94', at:20000,           rarity:'common', mult:1.25, emoji:'🌿' },
+  { id:'choco',     name:'Chocolate',       top:'#A9764C', bot:'#6B4A2E', at:200000,          rarity:'rare',   mult:1.40, emoji:'🍫' },
+  { id:'blueberry', name:'Blueberry',       top:'#AFC9F5', bot:'#5577CC', at:2000000,         rarity:'rare',   mult:1.60, emoji:'🫐' },
+  { id:'mango',     name:'Mango Tango',     top:'#FBD173', bot:'#EF9F27', at:20000000,        rarity:'rare',   mult:1.85, emoji:'🥭' },
+  { id:'bubblegum', name:'Bubblegum',       top:'#F7BEE7', bot:'#D964C0', at:120000000,       rarity:'epic',   mult:2.10, emoji:'🫧' },
+  { id:'matcha',    name:'Matcha Swirl',    top:'#CBE0A0', bot:'#7FA63B', at:700000000,       rarity:'epic',   mult:2.40, emoji:'🍵' },
+  { id:'rockyroad', name:'Rocky Road',      top:'#B8A48E', bot:'#5F4A3A', at:5000000000,      rarity:'epic',   mult:2.75, emoji:'🪨' },
+  { id:'rainbow',   name:'Rainbow Sherbet', top:'#F6C2D3', bot:'#9B6FD4', at:50000000000,     rarity:'epic',   mult:3.15, emoji:'🌈' },
+  { id:'galaxy',    name:'Galaxy Swirl',    top:'#C7B6F0', bot:'#4A3A8A', at:400000000000,    rarity:'legend', mult:3.60, emoji:'🌌' },
+  { id:'gold',      name:'Gold Leaf',       top:'#FBE08A', bot:'#D99E1F', at:2000000000000,   rarity:'legend', mult:4.10, emoji:'✨' },
+  { id:'celestial', name:'Celestial Cream', top:'#D7F0FF', bot:'#6BB6E0', at:6000000000000,   rarity:'legend', mult:4.70, emoji:'☁️' },
+  { id:'dragon',    name:'Dragonfruit',     top:'#FF9EC4', bot:'#C81E6B', at:14000000000000,  rarity:'legend', mult:5.40, emoji:'🐉' },
+  { id:'eternal',   name:'Eternal Sundae',  top:'#FFE7B0', bot:'#E0A030', at:28000000000000,  rarity:'legend', mult:6.20, emoji:'👑' },
+  // New menu (appended — safe for existing unlocked counts)
+  { id:'cookies',   name:'Cookies & Cream', top:'#F2F0EA', bot:'#5A5048', at:42000000000000,  rarity:'legend', mult:6.60, emoji:'🍪' },
+  { id:'caramel',   name:'Salted Caramel',  top:'#F0C98A', bot:'#C47A2A', at:60000000000000,  rarity:'legend', mult:7.05, emoji:'🧂' },
+  { id:'pistachio', name:'Pistachio',       top:'#D4E8B0', bot:'#6F9A3A', at:85000000000000,  rarity:'legend', mult:7.55, emoji:'🥜' },
+  { id:'lavender',  name:'Lavender Honey',  top:'#E4D4F7', bot:'#9B7BC7', at:120000000000000, rarity:'legend', mult:8.10, emoji:'💐' },
+  { id:'ube',       name:'Ube Dream',       top:'#D4B0F0', bot:'#6B3FA0', at:170000000000000, rarity:'legend', mult:8.70, emoji:'💜' },
+  { id:'neapolitan',name:'Neapolitan',      top:'#F8D0D8', bot:'#8B5A3C', at:240000000000000, rarity:'legend', mult:9.35, emoji:'🎀' },
+  { id:'sesame',    name:'Black Sesame',    top:'#C8C2B8', bot:'#3A342E', at:340000000000000, rarity:'legend', mult:10.05, emoji:'⚫' },
+  { id:'cotton',    name:'Cotton Candy',    top:'#FFD6F0', bot:'#7EC8FF', at:480000000000000, rarity:'legend', mult:10.80, emoji:'🍬' },
+  { id:'nebula',    name:'Nebula Nougat',   top:'#E8D4FF', bot:'#5C2D91', at:680000000000000, rarity:'legend', mult:11.60, emoji:'🌠' },
+  { id:'aurora',    name:'Aurora Parfait',  top:'#B8F0E0', bot:'#5B8CFF', at:950000000000000, rarity:'legend', mult:12.50, emoji:'❄️' },
+  { id:'mythic',    name:'Mythic Gelato',   top:'#FFE0F0', bot:'#B8860B', at:1.35e15,         rarity:'legend', mult:13.50, emoji:'🦄' },
 ];
 
 /* ---------------- upgrade catalog ----------------
@@ -1452,6 +1464,7 @@ const ACHIEVEMENTS = [
   { id:'gold25',    name:'Sprinkle hunter',   emoji:'🍀', desc:'Tap 25 golden scoops.',               check:g=>g.stats.goldTaps>=25, prog:g=>[g.stats.goldTaps,25] },
   { id:'flav5',     name:'Flavor explorer',   emoji:'🍨', desc:'Unlock 5 flavors.',                   check:g=>g.unlocked>=5, prog:g=>[g.unlocked,5] },
   { id:'flav10',    name:'Flavor connoisseur',emoji:'🎨', desc:'Unlock 10 flavors.',                  check:g=>g.unlocked>=10, prog:g=>[g.unlocked,10] },
+  { id:'flav20',    name:'Menu architect',    emoji:'🧑‍🍳', desc:'Unlock 20 flavors.',                  check:g=>g.unlocked>=20, prog:g=>[g.unlocked,20] },
   { id:'flavall',   name:'The full menu',     emoji:'📖', desc:'Unlock every flavor.',                check:g=>g.unlocked>=FLAVORS.length, prog:g=>[g.unlocked,FLAVORS.length] },
   { id:'hands5',    name:'Small team',        emoji:'🧑‍🍳', desc:'Hire 5 scoopers.',                    check:g=>g.upg.hand>=5, prog:g=>[g.upg.hand,5] },
   { id:'hands25',   name:'Full kitchen',      emoji:'👨‍🍳', desc:'Hire 25 scoopers.',                   check:g=>g.upg.hand>=25, prog:g=>[g.upg.hand,25] },
@@ -2588,7 +2601,7 @@ function freshState() {
     stats: {
       cones:0, taps:0, goldTaps:0, maxCombo:1,
       prestiges:0, totalStars:0, totalCoinsEarned:0,
-      shopLevelsBought:0, // every 6th shop level is a free ad reward
+      shopLevelsBought:0, // every 100th shop level is a free ad reward
       playStart: Date.now(),
     },
     opts: { sound:true, music:true, haptic:true, batterySaver:false, sciFmt:false, camView:'climb' },
@@ -3267,16 +3280,18 @@ function renderQuests() {
 }
 
 /* ----- buying ----- */
-/** Next shop level is free after a rewarded ad (every 6th level: 6, 12, 18…). */
+/** Next shop level is free after a rewarded ad (every 100th level: 100, 200, 300…). */
+const SHOP_AD_WALL_EVERY = 100;
 function nextShopLevelIsAdFree() {
   const n = G.stats.shopLevelsBought || 0;
-  return (n % 6) === 5;
+  return (n % SHOP_AD_WALL_EVERY) === (SHOP_AD_WALL_EVERY - 1);
 }
 /** How many paid levels you can buy before hitting the ad-free slot (0 = ad now). */
 function paidLevelsUntilAdFree() {
   const n = G.stats.shopLevelsBought || 0;
-  if ((n % 6) === 5) return 0;
-  return 5 - (n % 6);
+  const mod = n % SHOP_AD_WALL_EVERY;
+  if (mod === SHOP_AD_WALL_EVERY - 1) return 0;
+  return SHOP_AD_WALL_EVERY - 1 - mod;
 }
 
 /**

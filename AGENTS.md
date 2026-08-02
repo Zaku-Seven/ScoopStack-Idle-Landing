@@ -54,9 +54,9 @@ Friends/Clan explain that a backend is required.
 
 ### Shop ad-wall
 
-Every **6th** shop upgrade level is free after a rewarded ad (`G.stats.shopLevelsBought`).
-Paid bulk buys stop just before the free slot so it is never skipped. `watchRewardedAd()` is a
-simulated placeholder — swap for a real ad SDK later.
+Every **100th** shop upgrade level is free after a rewarded ad (`G.stats.shopLevelsBought`,
+`SHOP_AD_WALL_EVERY`). Paid bulk buys stop just before the free slot so it is never skipped.
+`watchRewardedAd()` is a simulated placeholder — swap for a real ad SDK later.
 
 ### Name filter
 
